@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digitaal Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: duidelijk, vriendelijk, rustig — voor 15-jarigen met heel verschillende leesniveaus
+   IDEA: een dossiermap — elk onderwerp is een map met een tab, elk deel een stempel
+   PICTURE: gestapelde mappen met tabs (login), tegels als mappen (home), stappenbalk met stempels (module)
+   COLOUR and TYPE: wit, signaalblauw dominant, koraal accent, markeergeel voor kernwoorden; Lexend (gemaakt voor leesgemak)
+   LAYOUT: brede blauwe band bovenaan, één kolom met vragenkaarten van max 760px, stapelt vanaf 600px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121318);--ink:light-dark(#17181f,#eef0f6);--mute:light-dark(#5b5f6e,#a4a9b8);
+--blue:light-dark(#2f4bff,#5b72ff);--blue2:light-dark(#1f33c9,#3a51e6);--onblue:#ffffff;
+--coral:light-dark(#ff5b3a,#ff7a5c);--sun:light-dark(#ffd84d,#e3bd2e);--sunsoft:light-dark(#fff3bf,#3b3418);
+--soft:light-dark(#f2f3f8,#1c1e26);--card:light-dark(#ffffff,#181a21);--line:light-dark(#dcdfe8,#2e313d);
+--ok:light-dark(#11804a,#4bd08a);--oksoft:light-dark(#e3f6ea,#14301f);--bad:light-dark(#cc3227,#ff6f64);--badsoft:light-dark(#fde7e4,#3a1b18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{min-height:46px;padding:10px 20px;border-radius:12px;border:2px solid var(--blue);background:var(--blue);color:var(--onblue);font-weight:600}
+.btn:hover{background:var(--blue2)}.btn.ghost{background:transparent;color:var(--blue)}.btn.ghost:hover{background:var(--soft)}
+.btn.light{background:var(--onblue);color:#1f33c9;border-color:var(--onblue)}.btn.line{background:transparent;color:var(--onblue);border-color:rgba(255,255,255,.6)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"><p style="padding:40px">Even laden…</p></div>
+
+<style>
+/* login */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.login .l{padding:clamp(28px,6vw,80px) max(5vw,20px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.login .r{background:var(--blue);display:flex;align-items:center;justify-content:center;padding:32px;position:relative;overflow:hidden}
+.login .r svg{width:min(100%,460px);height:auto}
+.brand{font-weight:700;color:var(--blue);font-size:18px;display:flex;align-items:center;gap:10px}
+.brand i{width:28px;height:28px;border-radius:8px;background:var(--coral);display:inline-block}
+.login h1{font-size:clamp(34px,4.4vw,50px)}
+.login p.sub{color:var(--mute);margin:0;max-width:34em}
+form.f{display:grid;gap:14px;max-width:420px}
+.f label{font-weight:600;font-size:15px;display:grid;gap:6px}
+.f input{min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:17px}
+.f input:focus{border-color:var(--blue);outline:none}
+.f .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--bad);font-size:15px;min-height:1.4em;margin:0}
+@media(max-width:760px){.login{grid-template-columns:1fr}.login .r{order:-1;padding:24px;min-height:220px}.login .r svg{width:min(100%,320px)}}
+/* topbar + band */
+.top{background:var(--blue);color:var(--onblue)}
+.top .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.top .who{font-size:15px;opacity:.9}
+.top .brand{color:var(--onblue)}
+.top .btn{min-height:42px;padding:6px 14px;font-size:15px}
+@media(max-width:600px){.top .who{flex-basis:100%}}
+.hero{padding-top:clamp(20px,4vw,44px);padding-bottom:clamp(28px,5vw,56px)}
+.hero h1{font-size:clamp(32px,4.6vw,52px)}
+.hero p{margin:10px 0 0;max-width:40em;opacity:.92}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-top:-28px;padding-bottom:60px}
+.tile{position:relative;background:var(--card);border:2px solid var(--line);border-radius:4px 18px 18px 18px;padding:26px 24px 22px;display:flex;flex-direction:column;gap:12px;text-align:left;box-shadow:0 10px 28px -18px rgba(20,24,60,.45)}
+.tile::before{content:"";position:absolute;left:-2px;top:-18px;width:44%;height:20px;background:inherit;border:2px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0}
+.tile.open{border-color:var(--blue);cursor:pointer}.tile.open::before{border-color:var(--blue)}
+.tile.open:hover{transform:translateY(-3px);transition:transform .2s}
+.tile svg{width:64px;height:64px}
+.tile h2{font-size:24px}
+.tile p{margin:0;color:var(--mute);font-size:15px}
+.tile .st{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.tile.locked h2,.tile.locked p{color:var(--mute)}
+.tile .tag svg{width:14px;height:14px;vertical-align:-2px}
+.meter{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;flex:1}
+.meter i{display:block;height:100%;background:var(--coral);border-radius:6px}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.go{background:var(--sun);color:#3a3000}
+</style>
+
+<style>
+/* module */
+.mhead{padding-top:6px;padding-bottom:22px}
+.mhead h1{font-size:clamp(28px,4vw,44px)}
+.mstats{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:15px}
+.mstats .meter{max-width:320px;background:rgba(255,255,255,.25)}
+.mstats .meter i{background:var(--sun)}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:thin}
+.step{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:15px;font-weight:600}
+.step b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:14px}
+.step.on{border-color:var(--blue);color:var(--blue)}.step.on b{background:var(--blue);color:var(--onblue)}
+.step.done b{background:var(--ok);color:#fff}
+.col{max-width:780px;margin:0 auto;padding:22px 0 70px;display:grid;gap:22px}
+.part-title{font-size:clamp(26px,3.4vw,36px);margin-top:6px}
+.info{background:var(--soft);border-radius:18px;padding:24px clamp(18px,3vw,30px)}
+.info p{margin:0 0 12px}.info p:last-child{margin:0}
+.info mark{background:var(--sunsoft);color:inherit;padding:0 4px;border-radius:4px;font-weight:600}
+.info ul{margin:0 0 12px;padding-left:22px}.info li{margin:4px 0}
+.info .key{border-left:5px solid var(--coral);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin-top:14px}
+.ihead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ihead h3{font-size:20px}
+.say{min-height:40px;padding:6px 14px;border-radius:20px;border:2px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.video{border:2px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.video .frame{position:relative;aspect-ratio:16/9;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .vb{padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.video .vb a{color:var(--blue);font-weight:600;font-size:15px}
+.seen{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;min-height:44px}
+.seen input{width:22px;height:22px;accent-color:var(--blue)}
+</style>
+
+<style>
+/* vragen */
+.q{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px clamp(16px,3vw,26px);display:grid;gap:14px}
+.q.filled{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
+.q.extra{border-style:dashed;border-color:var(--coral)}
+.qh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.qh .n{font-weight:700;color:var(--blue)}
+.qh .st{margin-left:auto}
+.tag.in{background:color-mix(in srgb,var(--blue) 14%,var(--card));color:var(--blue)}
+.qt{font-weight:600;font-size:18px;margin:0}
+.hint{color:var(--mute);font-size:15px;margin:-6px 0 0}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:48px;padding:11px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);width:100%}
+.opt .box{flex:none;width:22px;height:22px;margin-top:2px;border:2px solid var(--mute);border-radius:50%}
+.opt.sq .box{border-radius:6px}
+.opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--card))}
+.opt.sel .box{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 3px var(--card)}
+.rows{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 12px;border:2px solid var(--line);border-radius:12px}
+.row .txt{flex:1 1 220px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:42px;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:15px;font-weight:600}
+.seg button.sel{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+.ord{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+.ord .nr{flex:none;width:32px;height:32px;border-radius:50%;background:var(--sun);color:#3a3000;display:grid;place-items:center;font-weight:700}
+.ord .txt{flex:1}.ord .mv{display:flex;gap:6px}
+.ord .mv button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:16px}
+.gap{line-height:2.4}
+.gap select,.row select{min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--blue);background:var(--card);font-size:16px;max-width:100%}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.scale button{min-height:56px;padding:6px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:13px;line-height:1.25;font-weight:600}
+.scale button.sel{background:var(--blue);border-color:var(--blue);color:var(--onblue)}
+textarea{width:100%;min-height:120px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;resize:vertical}
+textarea:focus{border-color:var(--blue);outline:none}
+.cnt{font-size:14px;color:var(--mute);margin-top:4px}
+.lock{display:flex;gap:12px;align-items:center;color:var(--mute);font-size:15px;padding:6px 0}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:8px}
+.banner{background:var(--sunsoft);border-radius:14px;padding:14px 18px;font-weight:600}
+[disabled]{cursor:default}
+@media(max-width:600px){.scale{grid-template-columns:1fr}.scale button{min-height:46px}.f .two{grid-template-columns:1fr}}
+</style>
+
+<style>
+/* sociale media posts */
+.sm{display:grid;gap:12px;justify-items:center}
+.phone{width:min(100%,360px);border-radius:34px;padding:9px;background:#0d0d10;box-shadow:0 22px 40px -22px rgba(0,0,0,.6)}
+.screen{border-radius:26px;overflow:hidden;position:relative;background:#fff;color:#111;font:14px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.vert{aspect-ratio:9/16;background:#000;color:#fff}
+.vert>svg{position:absolute;inset:0;width:100%;height:100%}
+.ov{position:absolute}
+.igh{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ring{flex:none;width:36px;height:36px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)}
+.ring span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:2px solid #fff;font-weight:700;font-size:13px;color:#333;background:#e8e2ff}
+.ign{font-weight:600}.igl{font-size:12px}.dots{margin-left:auto;letter-spacing:2px;font-weight:700}
+.igimg svg{display:block;width:100%;height:auto}
+.igact{display:flex;gap:16px;padding:10px 12px 4px}.igact svg{width:24px;height:24px}.igact .bm{margin-left:auto}
+.iglikes{padding:0 12px;font-weight:600}.igcap{padding:4px 12px 4px}.igc{padding:0 12px 12px;color:#737373;font-size:13px}
+.screen .frag{display:inline;font:inherit;color:inherit;background:transparent;border:0;padding:1px 2px;margin:0;border-radius:4px;border-bottom:2px dotted #9a9a9a;text-align:left;line-height:1.7}
+.screen .frag:hover{background:rgba(47,75,255,.12)}
+.screen .frag.sel{background:#ffd84d!important;color:#111!important;box-shadow:0 0 0 2px #ff5b3a;text-shadow:none}
+.vert .frag{border-bottom-color:rgba(255,255,255,.7)}
+.hs{cursor:pointer}
+.hs:hover,.hs:focus-visible{filter:drop-shadow(0 0 4px #2f4bff);outline:none}
+.hs.sel *{stroke:#ff5b3a;stroke-width:4px;paint-order:stroke}
+.hs.sel{filter:drop-shadow(0 0 6px #ff5b3a)}
+.locked .hs,.locked .frag{pointer-events:none}
+.stop{top:12px;left:12px;display:flex;background:rgba(0,0,0,.45);border-radius:22px;padding:4px 12px 4px 4px;align-items:center;gap:8px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.stop .av{width:32px;height:32px;border-radius:50%;background:#ffd84d;color:#111;display:grid;place-items:center;font-weight:700;text-shadow:none}
+.stop small{opacity:.85;font-weight:400}
+.pill.frag{background:#fff!important;color:#111!important;border:0!important;border-radius:20px;padding:6px 12px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.stk.frag{background:#ffd84d!important;color:#111!important;border:0!important;border-radius:10px;padding:6px 12px;font-weight:800;transform:rotate(-7deg);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.sband{left:0;right:0;top:46%;background:rgba(0,0,0,.62);text-align:center;padding:9px 12px;font-size:16px}
+.sband .frag{border-bottom:0}
+.sbot{left:12px;right:12px;bottom:12px;border:1.5px solid rgba(255,255,255,.7);border-radius:22px;padding:9px 14px;font-size:13px;opacity:.9}
+.ttt{top:14px;left:0;right:0;text-align:center;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5)}.ttt span{opacity:.6;margin-right:14px}
+.ttr{right:8px;bottom:118px;display:grid;gap:14px;justify-items:center;font-size:12px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.ttr svg{width:32px;height:32px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.ttr .av{width:42px;height:42px;border-radius:50%;background:#ff7aa8;border:2px solid #fff;display:grid;place-items:center;color:#fff;font-size:16px}
+.ttb{left:12px;right:70px;bottom:14px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.ttb b{display:block;margin-bottom:4px;font-size:15px}.ttb .mus{font-size:12px;margin-top:6px}
+.story{background:linear-gradient(160deg,#6a5cff,#c04dff 55%,#ff6f9d)}
+.sbar{top:8px;left:8px;right:8px;display:flex;gap:4px}.sbar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}.sbar i:first-child{background:#fff}
+.quiz{left:22px;right:22px;top:19%;background:#fff;color:#111;border-radius:18px;padding:16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.quiz h4{margin:0 0 10px;text-align:center;font-size:19px}
+.quiz .frag{display:block;width:100%;border:0;border-bottom:1px solid #eee;border-radius:8px;padding:7px 8px;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:6px;width:100%;font-size:14px;align-items:center}
+.chip{background:var(--sunsoft);padding:3px 10px;border-radius:14px}
+/* sleepspel */
+.sw{display:grid;gap:14px;user-select:none;-webkit-user-select:none}
+.deck{position:relative;height:178px;display:grid;place-items:center}
+.swcard{position:absolute;width:min(320px,88%);height:150px;border-radius:18px;background:var(--card);border:3px solid var(--blue);box-shadow:0 14px 26px -14px rgba(20,24,60,.55);display:grid;place-content:center;gap:6px;text-align:center;padding:16px;font-size:22px;font-weight:700;line-height:1.2;touch-action:none;user-select:none}
+.swcard small{font-size:13px;font-weight:600;color:var(--mute)}
+.swcard.swtop{cursor:grab;z-index:2}.swcard.drag{cursor:grabbing;transition:none;box-shadow:0 24px 40px -16px rgba(20,24,60,.6)}
+.swcard.swtop:not(.drag){transition:transform .25s}
+.swcard.back1{transform:translateY(9px) scale(.95);opacity:.75;border-color:var(--line)}.swcard.back2{transform:translateY(18px) scale(.9);opacity:.45;border-color:var(--line)}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.zone{border:2px dashed var(--line);border-radius:16px;padding:8px;min-height:130px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
+.zone.hot{border-style:solid;border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--soft))}
+.zh{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:10px;border:0;font-weight:700;font-size:15px;color:#fff}
+.z0 .zh{background:#e0482a}.z1 .zh{background:#b38600}.z2 .zh{background:var(--blue)}
+.zh[disabled]{opacity:1;cursor:default}
+.zchip{text-align:left;font-size:14px;min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.zchip:not([disabled]):hover{border-color:var(--coral)}
+.swdone{background:var(--sunsoft);border-radius:14px;padding:14px 16px}.swdone mark{background:none;color:inherit;font-weight:700}
+@media(max-width:560px){.zones{grid-template-columns:1fr}.zone{min-height:0}}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;padding:20px;z-index:20}
+.modal>div{background:var(--card);border-radius:18px;padding:24px;max-width:440px;display:grid;gap:14px}
+/* einde */
+.end{max-width:780px;margin:0 auto;padding:28px 0 70px;display:grid;gap:22px}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl th,.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+.tbl td.r,.tbl th.r{text-align:right;white-space:nowrap}
+.note{font-size:15px;color:var(--mute)}
+.qf{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+pre.rep{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:14px;font-size:13px;max-height:260px;overflow:auto}
+</style>
+
+<script>
+{
+/* ====== INSTELLINGEN VOOR DE LEERKRACHT ======
+   Filmpjes vervangen? Pas enkel de YouTube-id aan (het stukje na "watch?v=").
+   Onderwerpen openzetten? Zet open:true bij een onderwerp in TOPICS. */
+const VIDEOS = {
+  gedachtenlezer: {id:"F7pYHN9iC9I", titel:"Dave, de 'gedachtenlezer' (campagne Safe Internet Banking, België)"},
+  tiktok: {id:"qczB-iaQoP4", titel:"Kijkt China mee met jouw TikTok? (NOS Stories)"}
+};
+const TOPICS = [
+  {id:"ethiek", titel:"Ethiek & Privacy", tekst:"Wie weet wat over jou? Ontdek je digitale voetafdruk, je rechten en wat juist is online.", open:true, icon:"eye"},
+  {id:"db", titel:"Databanken", tekst:"Hoe bewaren bedrijven en scholen al hun gegevens? Tabellen, records en zoeken.", open:false, icon:"db"},
+  {id:"ai", titel:"Artificiële Intelligentie", tekst:"Hoe leert een computer? Chatbots, deepfakes en slimme systemen.", open:false, icon:"ai"}
+];
+const STORE="lo2";
+
+/* ====== SOCIALE-MEDIAPOSTS (getekend) ======
+   h(i, svg) = aanklikbaar voorwerp in de foto, f(i, tekst, klasse) = aanklikbaar stukje tekst. */
+const F="font-family=\"Lexend,sans-serif\"";
+const heart=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9-8.6C1.6 8.3 3.5 5 6.8 5c2 0 3.3 1.1 4.2 2.4C12 6.1 13.2 5 15.2 5 18.5 5 20.4 8.3 21 11.4 19 15.6 12 20 12 20z"/></svg>`;
+const bubble=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5z"/></svg>`;
+const send=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 3 10 14M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>`;
+const bmark=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>`;
+const igAct=`<div class="igact">${heart}${bubble}${send}<span class="bm">${bmark}</span></div>`;
+const pin=`<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#ff3b5c"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>`;
+function guy(x,y,skin,hair,shirt,laugh){return`<path d="M${x-38} ${y+150} q0-104 38-108 q38 4 38 108z" fill="${shirt}"/><circle cx="${x}" cy="${y}" r="27" fill="${skin}"/><path d="M${x-28} ${y-4} q2-28 28-28 q26 0 28 28 q-12-12-28-12 q-16 0-28 12z" fill="${hair}"/>${laugh?`<path d="M${x-12} ${y-2} q4-5 8 0M${x+4} ${y-2} q4-5 8 0" stroke="#222" stroke-width="2.5" fill="none"/><path d="M${x-10} ${y+9} q10 12 20 0z" fill="#7a2230"/>`:`<circle cx="${x-9}" cy="${y-1}" r="3" fill="#222"/><circle cx="${x+9}" cy="${y-1}" r="3" fill="#222"/><path d="M${x-8} ${y+10} q8 6 16 0" stroke="#222" stroke-width="2.5" fill="none"/>`}`}
+
+const SCENES={
+ deur:(h,f)=>`<div class="screen"><div class="igh"><span class="ring"><span>L</span></span><div><div class="ign">lina.xx</div><div class="igl">${f(4,"Kerkstraat, Lier")}</div></div><span class="dots">···</span></div>
+ <div class="igimg"><svg viewBox="0 0 400 400" role="img" aria-label="Foto: de voordeur van Lina's huis">
+ <defs><pattern id="brk" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#b4553c"/><path d="M0 .5H40M0 10.5H40M20 0V10M0 10V20M40 10V20" stroke="#dcc6b1" stroke-width="1.5"/></pattern></defs>
+ <rect width="400" height="400" fill="url(#brk)"/><rect y="352" width="400" height="48" fill="#a3a8ae"/><rect y="352" width="400" height="6" fill="#8a8f95"/>
+ <rect x="138" y="94" width="134" height="262" fill="#efe9e1"/><rect x="150" y="106" width="110" height="248" fill="#2f5d4a"/>
+ <rect x="168" y="124" width="74" height="62" rx="3" fill="#a9c8d8"/><path d="M175 130l20 50M200 130l14 34" stroke="#fff" stroke-width="3" opacity=".6"/>
+ <rect x="168" y="202" width="74" height="60" fill="none" stroke="#24493a" stroke-width="4"/><rect x="168" y="276" width="74" height="60" fill="none" stroke="#24493a" stroke-width="4"/><circle cx="246" cy="244" r="6" fill="#d4af37"/>
+ ${h(0,`<rect x="292" y="126" width="56" height="42" rx="5" fill="#fff" stroke="#1f2a44" stroke-width="3"/><text x="320" y="157" text-anchor="middle" font-size="27" font-weight="700" fill="#1f2a44" ${F}>12</text>`)}
+ ${h(1,`<rect x="286" y="204" width="90" height="62" rx="6" fill="#2b2b2b"/><rect x="298" y="214" width="66" height="7" rx="3" fill="#0d0d0d"/><rect x="293" y="232" width="76" height="22" rx="2" fill="#fff"/><text x="331" y="247" text-anchor="middle" font-size="10" font-weight="600" fill="#111" textLength="66" lengthAdjust="spacingAndGlyphs" ${F}>Fam. Janssens</text>`)}
+ ${h(2,`<path d="M74 300c-30-28-42-70-12-92 6 30 10 60 12 92zM74 300c24-34 46-60 32-96-20 24-30 60-32 96zM74 300c-10-40 0-82 0-104 16 30 12 72 0 104z" fill="#3e8e4f"/><path d="M44 298h60l-8 56H52z" fill="#c8693f"/><rect x="40" y="292" width="68" height="10" rx="3" fill="#a9542f"/>`)}
+ ${h(3,`<rect x="150" y="362" width="110" height="28" rx="4" fill="#8a6a3c"/><text x="205" y="381" text-anchor="middle" font-size="13" font-weight="700" fill="#f3e3c3" letter-spacing="2" ${F}>WELKOM</text>`)}
+ </svg></div>${igAct}<div class="iglikes">87 vind-ik-leuks</div>
+ <div class="igcap"><b>lina.xx</b> ${f(5,"Eindelijk vakantie!")} ${f(6,"Mama en papa vliegen morgen naar Spanje, dus tot zondag heb ik het huis voor mij alleen.")} ${f(7,"Wie komt er chillen?")}</div><div class="igc">Alle 12 reacties bekijken · 2 uur geleden</div></div>`,
+
+ school:(h,f)=>`<div class="screen vert"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Snap: selfie in de gang van de school">
+ <rect width="360" height="640" fill="#e9e4d8"/><path d="M0 0L112 170V360L0 500z" fill="#d9d2c2"/><path d="M360 0L248 170V360L360 500z" fill="#d4ccbb"/>
+ <rect x="112" y="170" width="136" height="190" fill="#cfc7b5"/><path d="M0 500L112 360H248L360 500V640H0z" fill="#b9b0a0"/>
+ <path d="M262 190l70-60v300l-70-40z" fill="#4e7bd6"/><path d="M285 170v240M308 150v270" stroke="#3a62b8" stroke-width="3"/>
+ ${h(1,`<path d="M18 120l74 50v110l-74-40z" fill="#c79a5b" stroke="#8b6532" stroke-width="3"/><path d="M30 140l24 15v26l-24-15z" fill="#fff"/><path d="M60 162l22 14v22l-22-14z" fill="#ffe680"/><path d="M34 196l30 19v20l-30-19z" fill="#cfe3ff"/>`)}
+ ${h(2,`<circle cx="180" cy="122" r="24" fill="#fff" stroke="#333" stroke-width="4"/><path d="M180 108v14l10 6" stroke="#333" stroke-width="3" fill="none"/>`)}
+ <path d="M70 640q4-120 110-128 106 8 110 128z" fill="#1f2a55"/><rect x="164" y="476" width="32" height="40" fill="#e2b088"/>
+ <circle cx="180" cy="438" r="62" fill="#e8b892"/><path d="M118 432q0-74 62-74t62 74q-14-36-62-36t-62 36z" fill="#3b2a1e"/>
+ <circle cx="158" cy="440" r="6" fill="#222"/><circle cx="202" cy="440" r="6" fill="#222"/><path d="M160 468q20 16 40 0" stroke="#7a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M150 512q30 22 60 0" stroke="#2c3a72" stroke-width="10" fill="none"/>
+ ${h(0,`<rect x="112" y="530" width="136" height="54" fill="transparent"/><text x="180" y="552" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" ${F}>SINT-JAN</text><text x="180" y="575" text-anchor="middle" font-size="16" font-weight="600" fill="#ffd84d" ${F}>LIER</text>`)}
+ </svg>
+ <div class="ov stop"><span class="av">N</span>noah.b <small>2u</small></div>
+ <div class="ov" style="top:64px;left:16px">${f(4,pin+" Sint-Jan, Lier · nu","pill")}</div>
+ <div class="ov" style="top:150px;right:20px">${f(5,"Moe maar blij","stk")}</div>
+ <div class="ov sband">${f(3,"Elke dinsdag om 16u wandel ik alleen naar huis door het stadspark")}</div>
+ <div class="ov sbot">Stuur een chat</div></div>`,
+
+ kamer:(h,f)=>`<div class="screen vert"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="TikTok: room tour in de slaapkamer van Mila">
+ <rect width="360" height="500" fill="#c8b6ea"/><rect y="480" width="360" height="160" fill="#a77d55"/><rect y="476" width="360" height="8" fill="#8d6643"/>
+ ${h(1,`<rect x="22" y="66" width="122" height="128" fill="#fff"/><rect x="30" y="74" width="106" height="112" fill="#9fd3f5"/><path d="M30 160h24v-12h16v12h14v-10h20v10h32v26H30z" fill="#7b8a99"/><path d="M78 186V112l9-26 9 26v74z" fill="#6b5a4a"/><circle cx="87" cy="124" r="6" fill="#fff" stroke="#333" stroke-width="1.5"/><path d="M83 74v112" stroke="#fff" stroke-width="6"/><path d="M30 130h106" stroke="#fff" stroke-width="6"/>`)}
+ ${h(2,`<rect x="164" y="70" width="112" height="126" rx="3" fill="#fff" stroke="#999" stroke-width="1.5"/><rect x="164" y="70" width="112" height="22" fill="#2f4bff"/><text x="220" y="86" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" ${F}>3B · Sint-Jan</text><path d="M164 112h112M164 132h112M164 152h112M164 172h112M192 92v104M220 92v104M248 92v104" stroke="#bbb" stroke-width="1.2"/><rect x="194" y="114" width="24" height="16" fill="#ffd84d"/><rect x="222" y="154" width="24" height="16" fill="#ffb3a3"/>`)}
+ ${h(3,`<rect x="170" y="214" width="98" height="78" rx="3" fill="#ff5b3a"/><circle cx="219" cy="246" r="20" fill="#ffd84d"/><path d="M178 284l26-24 18 16 14-10 24 18z" fill="#2f2350"/>`)}
+ <rect x="14" y="384" width="190" height="14" fill="#7d4f2c"/><rect x="24" y="398" width="10" height="82" fill="#6a4224"/><rect x="186" y="398" width="10" height="82" fill="#6a4224"/>
+ <rect x="40" y="300" width="124" height="80" rx="6" fill="#222"/><rect x="47" y="307" width="110" height="66" fill="#3a5bd9"/><path d="M30 380h144l-8 6H38z" fill="#9aa0a8"/>
+ ${h(0,`<g transform="rotate(7 136 328)"><rect x="110" y="306" width="58" height="46" fill="#ffe14d"/><text x="139" y="324" text-anchor="middle" font-size="10" font-weight="700" fill="#333" ${F}>WW:</text><text x="139" y="340" text-anchor="middle" font-size="10" font-weight="700" fill="#333" ${F}>mila2011!</text></g>`)}
+ ${h(5,`<path d="M190 384h-24l4-26h16z" fill="#c8693f"/><path d="M178 358c-16-12-18-32-4-38 2 14 4 26 4 38zM178 358c12-14 24-24 18-40-10 10-16 24-18 40z" fill="#3e8e4f"/>`)}
+ <rect x="212" y="420" width="150" height="56" rx="6" fill="#f2f2f2"/><rect x="212" y="440" width="150" height="40" rx="6" fill="#6c8cff"/><rect x="220" y="408" width="56" height="22" rx="10" fill="#fff"/>
+ ${h(4,`<circle cx="246" cy="398" r="20" fill="#a06a3e"/><circle cx="231" cy="382" r="8" fill="#a06a3e"/><circle cx="261" cy="382" r="8" fill="#a06a3e"/><circle cx="246" cy="370" r="15" fill="#b57b4a"/><circle cx="241" cy="368" r="2" fill="#222"/><circle cx="251" cy="368" r="2" fill="#222"/>`)}
+ </svg>
+ <div class="ov ttt"><span>Volgend</span>Voor jou</div>
+ <div class="ov ttr"><span class="av">M</span><span>${heart}<br>12,4K</span><span>${bubble}<br>318</span><span>${send}<br>Delen</span></div>
+ <div class="ov ttb"><b>@mila.dances</b>${f(6,"Eindelijk mijn kamer af!")} ${f(7,"#roomtour")} ${f(8,"#15jaar #lier")}<div class="mus">♫ originele audio – mila.dances</div></div></div>`,
+
+ quiz:(h,f)=>`<div class="screen vert story"><div class="ov sbar"><i></i><i></i><i></i></div>
+ <div class="ov stop" style="top:22px"><span class="av" style="background:#fff">Z</span>zoe.m <small>5u</small></div>
+ <div class="ov quiz"><h4>Leer mij kennen!</h4>${[
+   "Lievelingskleur: blauw","Naam van mijn eerste huisdier: Bobby","Verjaardag: 3 mei 2011","Meisjesnaam van mijn mama: Peeters","Lievelingseten: frietjes met stoofvlees","Straat waar ik opgroeide: Molenstraat","Favoriete vak: LO"].map((t,i)=>f(i,t)).join('')}
+ <p style="margin:10px 0 0;font-size:12px;color:#777;text-align:center">Nu jij! Doe deze challenge en tag 3 vrienden</p></div>
+ <div class="ov sbot">Stuur een bericht</div></div>`,
+
+ feest:(h,f)=>`<div class="screen"><div class="igh"><span class="ring"><span>J</span></span><div><div class="ign">jonas.k</div><div class="igl">${f(5,"Jeugdhuis De Kroon")}</div></div><span class="dots">···</span></div>
+ <div class="igimg"><svg viewBox="0 0 400 400" role="img" aria-label="Foto: feestje met vrienden">
+ <rect width="400" height="400" fill="#33305a"/><path d="M0 40q100 34 200 6t200 10" stroke="#1d1b38" stroke-width="2" fill="none"/>
+ ${[20,60,100,140,180,220,260,300,340,380].map((x,i)=>`<circle cx="${x}" cy="${46+Math.round(Math.sin(i)*8)}" r="5" fill="#ffd84d"/>`).join('')}
+ <rect y="340" width="400" height="60" fill="#25233f"/>
+ ${h(4,`<path d="M50 150q6 40 20 76M92 140q-4 50 6 86M128 156q-10 40-6 70" stroke="#ddd" stroke-width="1.5" fill="none"/><ellipse cx="50" cy="118" rx="24" ry="30" fill="#ff5b3a"/><ellipse cx="92" cy="106" rx="24" ry="30" fill="#5bc0ff"/><ellipse cx="130" cy="124" rx="24" ry="30" fill="#ffd84d"/>`)}
+ ${h(2,`${guy(70,214,"#c98b5e","#1d1d1d","#2f9e6e",true)}${guy(138,206,"#f0c7a2","#c7772f","#e14d7d",true)}<rect x="150" y="250" width="16" height="26" rx="3" fill="#111"/>`)}
+ ${h(3,`<rect x="172" y="330" width="60" height="12" fill="#7a5a3a"/><rect x="180" y="304" width="44" height="26" rx="4" fill="#fff"/><rect x="180" y="314" width="44" height="6" fill="#ff8fb0"/><path d="M192 304v-12M202 304v-12M212 304v-12" stroke="#5bc0ff" stroke-width="3"/>`)}
+ <rect x="236" y="262" width="160" height="92" rx="14" fill="#7a4b8c"/><rect x="236" y="244" width="160" height="40" rx="14" fill="#8e5ba1"/>
+ ${h(0,`<rect x="286" y="278" width="104" height="34" rx="14" fill="#4b6cb7"/><circle cx="276" cy="282" r="26" fill="#f2cba8"/><path d="M250 276q4-26 28-24 18 2 24 18-18-10-52 6z" fill="#8a4b2b"/><path d="M264 284q5 3 10 0M282 284q5 3 10 0" stroke="#333" stroke-width="2.5" fill="none"/><path d="M262 298q14-8 28 0" stroke="#111" stroke-width="4" fill="none"/><circle cx="269" cy="284" r="9" stroke="#111" stroke-width="2.5" fill="none"/><circle cx="287" cy="284" r="9" stroke="#111" stroke-width="2.5" fill="none"/><text x="302" y="248" font-size="18" fill="#fff" ${F}>z z</text>`)}
+ ${h(1,`<path d="M268 222l8 10 8-10z" fill="rgba(0,0,0,.75)"/><rect x="236" y="194" width="84" height="30" rx="8" fill="rgba(0,0,0,.75)"/><text x="278" y="214" text-anchor="middle" font-size="14" font-weight="600" fill="#fff" ${F}>emma.v</text>`)}
+ </svg></div>${igAct}<div class="iglikes">143 vind-ik-leuks</div>
+ <div class="igcap"><b>jonas.k</b> ${f(6,"Legendarisch feestje gisteren!")} ${f(7,"Kijk wie er als eerste in slaap viel haha @emma.v")}</div><div class="igc">Alle 31 reacties bekijken · 1 dag geleden</div></div>`
+};
+
+/* ====== INHOUD: ETHIEK & PRIVACY ====== */
+const PARTS = [
+ {titel:"Wat deel jij met wie?", kort:"Start", start:true,
+  info:`<p>Welkom bij <strong>Ethiek &amp; Privacy</strong>! In dit onderwerp ontdek je wat anderen online over jou te weten kunnen komen, en hoe jij daar zelf over beslist.</p>
+  <div class="key"><strong>Na deze les:</strong><ul style="margin:6px 0 0">
+  <li>weet je wat privacy en persoonsgegevens zijn;</li>
+  <li>zie je wat te veel verraadt in een post of een foto;</li>
+  <li>weet je hoe gratis apps geld verdienen met jouw gegevens;</li>
+  <li>ken je je rechten;</li>
+  <li>kun je je mening over een moeilijke keuze uitleggen.</li></ul></div>
+  <p style="margin-top:14px">We beginnen met een spel. Je krijgt <strong>10 kaartjes</strong>. Kies voor elk kaartje: <mark>wie mag dit zien?</mark> Sleep het kaartje naar een vak, of klik op de naam van het vak.</p>`,
+  qs:[
+   {t:"swipe", q:"Wie mag dit zien? Plaats alle kaartjes.", zones:["Iedereen","Alleen vrienden","Niemand"],
+    items:["Je voornaam","Je wachtwoord","Je verjaardag","Een selfie","Je huisadres","Je gsm-nummer","Je lievelingsmuziek","Waar je nu bent (live locatie)","Je rapportcijfers","Een foto van je huisdier"]},
+   {t:"open", q:"Welk kaartje vond je het moeilijkst om te plaatsen? Waarom?", min:20}
+  ]},
+ {titel:"Wat is privacy?", kort:"Privacy",
+  info:`<p><mark>Privacy</mark> betekent: <strong>jij beslist zelf wie wat over jou te weten komt.</strong> Je vertelt je beste vriend misschien wie je leuk vindt, maar niet aan de hele klas. Dat is privacy.</p>
+  <p><mark>Persoonsgegevens</mark> zijn alle gegevens waarmee iemand jou kan herkennen. Bijvoorbeeld:</p>
+  <ul><li>je naam, adres en gsm-nummer</li><li>een foto of video van je gezicht, je stem</li><li>je e-mailadres en je gebruikersnaam</li><li>de locatie van je gsm</li></ul>
+  <p>Sommige gegevens zijn <mark>extra gevoelig</mark>, zoals je gezondheid of je geloof. Daar moeten bedrijven en scholen nog voorzichtiger mee zijn.</p>
+  <div class="key"><strong>Onthoud:</strong> privacy gaat niet over "iets te verbergen hebben". Het gaat over <strong>zelf kiezen</strong> wat je deelt.</div>`,
+  qs:[
+   {t:"mc", q:"Wat betekent privacy?", opts:["Dat je nooit iets online zet.","Dat jij zelf beslist wie wat over jou weet.","Dat je een geheim wachtwoord hebt.","Dat niemand ooit een foto van jou mag maken."], ok:1, pts:1},
+   {t:"sort", q:"Is dit een persoonsgegeven of niet?", hint:"Klik bij elke regel op de juiste knop.", cats:["Persoonsgegeven","Geen persoonsgegeven"],
+    items:[["Je e-mailadres",0],["De hoofdstad van België",1],["Een foto van je gezicht",0],["Je gsm-nummer",0],["Het weerbericht van morgen",1],["De gps-locatie van je gsm",0],["De prijs van een brood",1],["Je stem in een spraakbericht",0]], pts:4},
+   {t:"tf", q:"Waar of niet waar?", items:[["Je naam is een persoonsgegeven.",true],["Gegevens over je gezondheid zijn extra gevoelig.",true],["Privacy is alleen belangrijk als je iets te verbergen hebt.",false],["Een bijnaam kan ook een persoonsgegeven zijn, als iedereen weet wie ermee bedoeld wordt.",true]], pts:2}
+  ]},
+ {titel:"Je digitale voetafdruk", kort:"Voetafdruk",
+  info:`<p>Alles wat je online doet, laat sporen na. Al die sporen samen noemen we je <mark>digitale voetafdruk</mark>.</p>
+  <ul><li><strong>Actieve voetafdruk:</strong> wat je zelf bewust deelt. Een foto, een reactie, een like.</li>
+  <li><strong>Passieve voetafdruk:</strong> wat verzameld wordt zonder dat je het merkt. Je locatie, je zoekgeschiedenis, welke filmpjes je hoe lang bekijkt.</li></ul>
+  <p>Een voetafdruk in het zand verdwijnt met de golven. Online blijft hij vaak <strong>voor altijd</strong>: iemand maakt een screenshot of deelt je bericht verder.</p>
+  <p>Let op: niet alleen je <strong>tekst</strong> verraadt iets. Ook wat er <strong>op je foto</strong> staat (een huisnummer, je schoolnaam, een papiertje op de achtergrond) en <strong>kleine stukjes samen</strong> (je leeftijd + je stad + je school) vertellen veel over jou.</p>
+  <div class="key"><strong>Tip:</strong> vraag jezelf af voor je iets post: "Vind ik het oké dat een vreemde dit ziet? En mijn leerkracht? En een toekomstige baas?"</div>`,
+  video:"gedachtenlezer",
+  qs:[
+   {t:"mc", vid:true, q:"Filmpje: waar speelt het filmpje zich af?", opts:["In een tv-studio in Antwerpen","In een tent op een plein in Brussel","In een klaslokaal","Op een kermis aan zee"], ok:1, pts:1},
+   {t:"mc", vid:true, q:"Filmpje: hoe wist Dave zoveel over de mensen?", opts:["Hij kon echt gedachten lezen.","De mensen hadden vooraf een formulier ingevuld.","Een team achter een gordijn zocht alles online op en gaf het via een verborgen oortje door.","Hij had hun gsm gestolen toen ze binnenkwamen."], ok:2, pts:1},
+   {t:"multi", vid:true, q:"Filmpje: welke soorten informatie kon Dave vertellen?", hint:"Er zijn meerdere juiste antwoorden. Een fout antwoord kost punten.", opts:["Dingen die de mensen op sociale media hadden gezet","Gegevens over hun bankrekening en wat ze uitgaven","Wat ze die nacht gedroomd hadden","Wat ze later in hun leven gaan worden"], ok:[0,1], pts:2},
+   {t:"mc", vid:true, q:"Filmpje: wie liet dit filmpje maken, en waarom?", opts:["Een tv-zender, gewoon als grap.","De Belgische banksector, om mensen te waarschuwen dat fraudeurs online info tegen hen kunnen gebruiken.","Een helderziende, om nieuwe klanten te lokken.","Een sociale-mediabedrijf, om reclame te maken."], ok:1, pts:1},
+   {t:"open", vid:true, q:"Filmpje: stel dat het team van Dave jouw accounts bekijkt. Welke twee dingen zouden ze zeker over jou te weten komen?", min:40},
+   {t:"sort", q:"Actieve of passieve voetafdruk?", hint:"Actief = je deelt het zelf bewust. Passief = het wordt verzameld zonder dat je het merkt.", cats:["Actief","Passief"],
+    items:[["Een foto posten op Instagram",0],["Een app die bijhoudt waar je bent",1],["Een reactie onder een YouTube-filmpje",0],["Je zoekgeschiedenis bij Google",1],["Een like geven op TikTok",0],["Cookies die bijhouden op welke sites je klikt",1]], pts:3},
+   {t:"social", plat:"Instagram", scene:"deur", q:"Lina zet deze post openbaar op Instagram. Klik op alles wat te veel verraadt.",
+    spots:[["Huisnummer op de gevel",true],["Naamplaatje op de brievenbus",true],["Plant in een pot",false],["Deurmat",false],["Locatie: Kerkstraat, Lier",true],["Tekst: Eindelijk vakantie!",false],["Tekst: ouders weg, huis alleen",true],["Tekst: Wie komt er chillen?",false]], pts:3},
+   {t:"social", plat:"Snapchat", scene:"school", q:"Noah zet deze snap in zijn verhaal, voor al zijn 600 vrienden. Klik op alles wat te veel verraadt.",
+    spots:[["Schoolnaam op de hoodie",true],["Prikbord in de gang",false],["Klok aan de muur",false],["Tekst: elke dinsdag alleen door het park",true],["Locatiesticker: Sint-Jan, Lier · nu",true],["Sticker: Moe maar blij",false]], pts:3},
+   {t:"social", plat:"TikTok", scene:"kamer", q:"Moeilijker! Mila post een 'room tour' op TikTok. Kijk goed naar alles in de kamer. Klik op alles wat te veel verraadt.",
+    spots:[["Post-it met wachtwoord op de laptop",true],["Uitzicht op de kerktoren door het raam",true],["Lessenrooster met klas en school",true],["Poster aan de muur",false],["Knuffelbeer op het bed",false],["Plantje op het bureau",false],["Tekst: Eindelijk mijn kamer af!",false],["Hashtag: #roomtour",false],["Hashtags: #15jaar #lier",true]], pts:3}
+  ]},
+ {titel:"Gratis bestaat niet", kort:"Gratis?",
+  info:`<p>Instagram, TikTok, Snapchat en veel games zijn gratis. Hoe verdienen die bedrijven dan geld? Vooral met <mark>reclame</mark>. Hoe meer ze over jou weten, hoe beter ze reclame kunnen tonen die bij jou past. Daarom zeggen mensen: <strong>"Als iets gratis is, ben jij het product."</strong></p>
+  <p><mark>Cookies</mark> zijn kleine bestandjes die een website op je toestel bewaart. Sommige zijn nodig, bijvoorbeeld om je winkelmandje te onthouden. Andere volgen je over veel websites heen om een <strong>profiel</strong> van jou te maken. Bij een cookiemelding mag je kiezen: kies "Alleen noodzakelijke" of "Weigeren".</p>
+  <p><mark>App-toestemmingen:</mark> een app vraagt toegang tot je camera, microfoon, contacten of locatie. Stel jezelf de vraag: <strong>heeft deze app dat echt nodig?</strong></p>
+  <p><mark>Leuke challenges</mark> zoals "Leer mij kennen" of "Wat is je rapper-naam? Je eerste huisdier + je straat" lijken onschuldig. Maar ze vragen vaak net de antwoorden op <strong>beveiligingsvragen</strong> die je gebruikt om een wachtwoord terug te zetten.</p>`,
+  video:"tiktok",
+  qs:[
+   {t:"gap", q:"Vul de zinnen aan.", hint:"Kies telkens het juiste woord in de keuzelijst.",
+    text:"Gratis apps verdienen vooral geld met {reclame*|abonnementen|giften}. Hoe meer een app over jou weet, hoe beter ze een {profiel*|wachtwoord|virus} van jou kan maken. Kleine bestandjes die een website op je toestel bewaart, heten {cookies*|apps|updates}. Bij een cookiemelding kies je best voor {alleen noodzakelijke cookies*|alles accepteren|de grootste knop}.", pts:2},
+   {t:"sort", q:"Vraagt deze app iets logisch of iets verdachts?", cats:["Logisch","Verdacht"],
+    items:[["Een navigatie-app vraagt je locatie.",0],["Een zaklamp-app vraagt toegang tot je contacten.",1],["Een foto-app vraagt toegang tot je camera.",0],["Een rekenmachine-app vraagt toegang tot je microfoon.",1],["Een spelletje vraagt je locatie, maar doet er niets mee.",1],["Een app voor spraakberichten vraagt je microfoon.",0]], pts:3},
+   {t:"mc", vid:true, q:"Filmpje: met wie onderzocht NOS Stories wat de TikTok-app doet?", opts:["Met medewerkers van TikTok","Met een ethisch hacker","Met de Chinese overheid","Met een groep leerlingen"], ok:1, pts:1},
+   {t:"mc", vid:true, q:"Filmpje: wat ontdekten ze over je locatie?", opts:["TikTok vroeg nooit je locatie op.","TikTok vroeg je locatie maar één keer per jaar op.","TikTok vroeg heel vaak je locatie op, ongeveer elke 30 seconden.","TikTok gebruikt je locatie enkel als je een filmpje post."], ok:2, pts:1},
+   {t:"mc", vid:true, q:"Filmpje: waarom zijn sommige mensen extra bezorgd over de gegevens die TikTok verzamelt?", opts:["Omdat TikTok veel geld kost.","Omdat het moederbedrijf van TikTok (Bytedance) in China zit.","Omdat TikTok alleen werkt op Android.","Omdat TikTok geen reclame toont."], ok:1, pts:1},
+   {t:"open", vid:true, q:"Filmpje: verandert dit filmpje iets aan hoe jij TikTok (of een andere app) gebruikt? Leg uit in één of twee zinnen.", min:30},
+   {t:"multi", q:"Wat helpt om minder gegevens weg te geven?", hint:"Er zijn meerdere juiste antwoorden. Een fout antwoord kost punten.",
+    opts:["Bij cookies op 'Alleen noodzakelijke' klikken.","Locatie uitzetten bij apps die het niet nodig hebben.","Overal 'Alles accepteren' kiezen, dan gaat het sneller.","Apps verwijderen die je niet meer gebruikt.","Je echte geboortedatum op elke website invullen."], ok:[0,1,3], pts:2},
+   {t:"social", plat:"Instagram-verhaal", scene:"quiz", q:"Moeilijker! Zoë doet mee aan een 'Leer mij kennen'-challenge. Welke antwoorden zou een oplichter graag lezen? Klik ze aan.", hint:"Denk aan de vragen die een website stelt als je je wachtwoord vergeten bent.",
+    spots:[["Lievelingskleur",false],["Naam eerste huisdier",true],["Volledige verjaardag",true],["Meisjesnaam van mama",true],["Lievelingseten",false],["Straat waar ik opgroeide",true],["Favoriete vak",false]], pts:3}
+  ]},
+ {titel:"Jouw rechten", kort:"Rechten",
+  info:`<p>In Europa beschermt de <mark>GDPR</mark> jouw gegevens (in het Nederlands heet die wet de AVG). Bedrijven, scholen en overheden moeten zich eraan houden.</p>
+  <p><strong>In België</strong> mag je <mark>vanaf 13 jaar</mark> zelf toestemming geven om je aan te melden op apps en sociale media. Ben je jonger? Dan moeten je ouders toestemming geven.</p>
+  <p>Je hebt onder andere deze rechten:</p>
+  <ul><li><strong>Recht op inzage:</strong> je mag vragen welke gegevens een bedrijf over jou heeft.</li>
+  <li><strong>Recht op verbetering:</strong> foute gegevens laten aanpassen.</li>
+  <li><strong>Recht op verwijdering:</strong> je gegevens laten wissen ("recht om vergeten te worden").</li>
+  <li><strong>Recht van bezwaar:</strong> bijvoorbeeld zeggen dat je geen reclame meer wil krijgen.</li></ul>
+  <p><mark>Portretrecht:</mark> wil iemand een herkenbare foto of video van jou verspreiden? Dan heeft die persoon in principe jouw toestemming nodig. Dat geldt ook omgekeerd!</p>
+  <div class="key"><strong>Hulp nodig?</strong> De <strong>Gegevensbeschermingsautoriteit (GBA)</strong> controleert of de regels gevolgd worden. Daar kun je een klacht indienen.</div>`,
+  qs:[
+   {t:"mc", q:"Vanaf welke leeftijd mag je in België zelf toestemming geven om je aan te melden op sociale media?", opts:["12 jaar","13 jaar","16 jaar","18 jaar"], ok:1, pts:1},
+   {t:"match", q:"Welk recht gebruik je in deze situatie?", hint:"Kies bij elke situatie het juiste recht.",
+    pairs:[["Je wil weten welke gegevens een webshop over jou bewaart.","Recht op inzage"],["Een website heeft je geboortedatum fout staan.","Recht op verbetering"],["Je wil dat een oud account met al je foto's helemaal gewist wordt.","Recht op verwijdering"],["Je wil geen reclamemails meer van een winkel.","Recht van bezwaar"]], pts:2},
+   {t:"order", q:"Iemand zet zonder te vragen een gênante foto van jou online. Zet de stappen in een logische volgorde.", hint:"Gebruik de pijltjes om de stappen te verschuiven.",
+    items:["Maak een screenshot als bewijs.","Vraag de persoon om de foto te verwijderen.","Meld de foto bij het platform (bv. Instagram).","Helpt dat niet? Dien een klacht in bij de GBA."], start:[2,0,3,1], pts:2},
+   {t:"tf", q:"Waar of niet waar?", items:[["Je mag een foto van je klasgenoot zonder vragen op je openbare account zetten.",false],["Een bedrijf moet jouw gegevens goed beveiligen.",true],["De GDPR geldt alleen voor bedrijven in Amerika.",false],["Je mag een bedrijf vragen om je gegevens te wissen.",true]], pts:2}
+  ]},
+ {titel:"Ethiek: wat is juist?", kort:"Ethiek",
+  info:`<p><mark>Ethiek</mark> is nadenken over wat goed en wat fout is. Iets kan wettelijk mogen, en toch niet oké zijn.</p>
+  <p>Privacy gaat ook over <strong>anderen</strong>. Als jij een foto post, beslis je soms ook over de privacy van je vrienden die erop staan.</p>
+  <p>Bij een <mark>ethisch dilemma</mark> zijn er goede redenen vóór én tegen. Er is niet altijd één juist antwoord. Wat telt: dat je goed nadenkt en je keuze kunt <strong>uitleggen</strong>.</p>
+  <p>Drie vragen die je helpen kiezen:</p>
+  <ul><li><strong>1.</strong> Wie wordt hierdoor geraakt?</li><li><strong>2.</strong> Zou ik dit oké vinden als het over mij ging?</li><li><strong>3.</strong> Wat als iedereen dit zou doen?</li></ul>`,
+  qs:[
+   {t:"mc", q:"In de klasgroep op WhatsApp stuurt iemand een foto van een klasgenoot die in de les in slaap is gevallen. Iedereen lacht. Wat is de beste reactie?", opts:["Mee lachen en de foto doorsturen naar andere vrienden.","Niets doen, het is maar een grapje.","Vragen om de foto te verwijderen en de klasgenoot laten weten wat er gebeurt.","Er een grappige sticker op zetten en terugsturen."], ok:2, pts:1},
+   {t:"social", plat:"Instagram", scene:"feest", q:"Jonas post deze foto na een feestje. Klik op alles wat niet oké is tegenover iemand anders.", hint:"Denk aan de privacy van de mensen op de foto.",
+    spots:[["Emma die slaapt, met stift op haar gezicht",true],["Tag @emma.v op de foto",true],["Twee lachende vrienden",false],["Taart op de tafel",false],["Ballonnen",false],["Locatie: Jeugdhuis De Kroon",false],["Tekst: Legendarisch feestje gisteren!",false],["Tekst: wie viel als eerste in slaap @emma.v",true]], pts:3},
+   {t:"scale", q:"Stelling: een school mag camera's hangen in de klaslokalen om pesten te stoppen.", ask:"Leg je keuze uit. Gebruik minstens één van de drie hulpvragen.", min:40},
+   {t:"scale", q:"Stelling: ouders mogen de gsm van hun kind van 15 controleren (berichten lezen en locatie volgen).", ask:"Leg je keuze uit. Denk aan de kant van de ouders én van de jongere.", min:40},
+   {t:"open", q:"Denk aan je eigen gsm. Noem twee dingen die je vanaf vandaag anders gaat doen om je privacy te beschermen.", min:40},
+   {t:"open", extra:true, q:"Extra uitdaging: veel mensen zeggen \"Ik heb niets te verbergen, dus privacy maakt me niet uit.\" Ben je het daarmee eens? Geef minstens twee argumenten.", min:80}
+  ]}
+];
+
+/* ====== HULPFUNCTIES ====== */
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SCALE=["Helemaal niet akkoord","Niet akkoord","Neutraal","Akkoord","Helemaal akkoord"];
+const TYPE={swipe:"Sorteerspel",mc:"Meerkeuze",multi:"Meerdere antwoorden",tf:"Waar of niet waar",sort:"Sorteren",order:"Volgorde",gap:"Invuloefening",match:"Koppelen",social:"Zoek wat te veel verraadt",scale:"Mening",open:"Open vraag"};
+const nf=x=>String(Math.round(x*10)/10).replace('.',',');
+let U=null,D=null,view="login",cur=0;
+const ALLQ=[];let qn=0;
+const QMAP={};PARTS.forEach((p,pi)=>{p.key=p.start?"s":String(pi-1);p.qs.forEach((q,qi)=>{q.id=p.key+"-"+qi;q.pk=p.key;q.nr=++qn;QMAP[q.id]=q;
+  if(q.t==="gap"){const re=/\{([^}]+)\}/g;let last=0,m;q.segs=[];q.sels=[];
+    while((m=re.exec(q.text))){q.segs.push(q.text.slice(last,m.index));const o=m[1].split('|');const good=o.find(x=>x.endsWith('*')).slice(0,-1);
+      const opts=o.map(x=>x.replace(/\*$/,'')).sort((a,b)=>a.localeCompare(b,'nl'));q.sels.push({o:opts,ok:opts.indexOf(good)});last=re.lastIndex}
+    q.segs.push(q.text.slice(last))}
+  if(q.t==="match")q.rights=q.pairs.map((p,i)=>i).sort((a,b)=>q.pairs[a][1].localeCompare(q.pairs[b][1],'nl'));
+  if(q.t==="social")q.ok=q.spots.map((s,i)=>s[1]?i:-1).filter(i=>i>=0);
+  ALLQ.push(q)})});
+const scored=q=>!["open","scale","swipe"].includes(q.t);
+const MAXPTS=ALLQ.filter(scored).reduce((s,q)=>s+q.pts,0);
+const REQ=ALLQ.filter(q=>!q.extra);
+const qById=id=>QMAP[id];
+
+function key(){return(STORE+":"+U.klas+":"+U.voornaam+":"+U.naam).toLowerCase()}
+function save(){try{localStorage.setItem(key(),JSON.stringify(D));localStorage.setItem(STORE+":user",JSON.stringify(U))}catch(e){}}
+function loadData(){try{const s=localStorage.getItem(key());if(s)return JSON.parse(s)}catch(e){}return{a:{},seen:{},start:new Date().toLocaleString('nl-BE')}}
+
+function ans(q){if(D.a[q.id]!==undefined)return D.a[q.id];
+  const n=(q.items||q.pairs||q.sels||[]).length;
+  const d={swipe:Array(n).fill(null),mc:null,multi:[],social:[],tf:Array(n).fill(null),sort:Array(n).fill(null),order:q.start?q.start.slice():[],gap:Array(n).fill(""),match:Array(n).fill(""),scale:{v:null,txt:""},open:""}[q.t];
+  D.a[q.id]=d;return d}
+function complete(q){const d=D.a[q.id];if(d===undefined)return false;switch(q.t){
+  case"mc":return d!==null;case"multi":case"social":return d.length>0;
+  case"tf":case"sort":case"swipe":return d.every(x=>x!==null);case"gap":case"match":return d.every(x=>x!=="");
+  case"order":return !!D.touched?.[q.id];case"scale":return d.v!==null&&d.txt.trim().length>=q.min;case"open":return d.trim().length>=q.min}}
+function frac(q,d){switch(q.t){
+  case"mc":return d===q.ok?1:0;
+  case"multi":case"social":{const hit=d.filter(i=>q.ok.includes(i)).length;return Math.max(0,(hit-(d.length-hit))/q.ok.length)}
+  case"tf":case"sort":return q.items.filter((it,i)=>d[i]===it[1]).length/q.items.length;
+  case"order":return d.filter((v,i)=>v===i).length/d.length;
+  case"gap":return q.sels.filter((s,i)=>Number(d[i])===s.ok).length/q.sels.length;
+  case"match":return q.pairs.filter((p,i)=>Number(d[i])===i).length/q.pairs.length}}
+const pts=q=>D.a[q.id]===undefined?0:Math.round(frac(q,D.a[q.id])*q.pts*2)/2;
+const filled=()=>REQ.filter(complete).length;
+const partFilled=pi=>PARTS[pi].qs.filter(q=>!q.extra).every(complete);
+
+/* ====== ICONEN EN LOGIN-TEKENING ====== */
+function icon(k){const c={eye:`<circle cx="32" cy="32" r="30" fill="var(--blue)"/><path d="M10 32c6-10 14-15 22-15s16 5 22 15c-6 10-14 15-22 15S16 42 10 32z" fill="#fff"/><circle cx="32" cy="32" r="9" fill="var(--coral)"/><circle cx="32" cy="32" r="4" fill="#17181f"/><circle cx="29" cy="29" r="2" fill="#fff"/>`,
+ db:`<circle cx="32" cy="32" r="30" fill="var(--soft)"/><ellipse cx="32" cy="20" rx="14" ry="5" fill="var(--mute)"/><path d="M18 20v24c0 3 6 5 14 5s14-2 14-5V20c0 3-6 5-14 5s-14-2-14-5z" fill="var(--mute)" opacity=".7"/><path d="M18 32c0 3 6 5 14 5s14-2 14-5" stroke="var(--card)" stroke-width="2" fill="none"/>`,
+ ai:`<circle cx="32" cy="32" r="30" fill="var(--soft)"/><rect x="18" y="20" width="28" height="24" rx="6" fill="var(--mute)" opacity=".75"/><circle cx="27" cy="31" r="3" fill="var(--card)"/><circle cx="37" cy="31" r="3" fill="var(--card)"/><path d="M27 38h10" stroke="var(--card)" stroke-width="2.5" stroke-linecap="round"/><path d="M32 20v-6M18 32h-5M46 32h5" stroke="var(--mute)" stroke-width="3" stroke-linecap="round"/>`};
+ return`<svg viewBox="0 0 64 64" aria-hidden="true">${c[k]}</svg>`}
+const lockSvg=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg>`;
+function loginArt(){
+ // drie even grote mappen, schuin achter elkaar; elke tab is breed genoeg voor zijn naam
+ const folder=(y,tabX,body,tab,label,dark)=>`<g transform="translate(0 ${y})">
+  <path d="M${tabX} 34 L${tabX+12} 6 Q${tabX+14} 0 ${tabX+20} 0 H${tabX+168} Q${tabX+174} 0 ${tabX+176} 6 L${tabX+188} 34 Z" fill="${tab}"/>
+  <rect x="20" y="30" width="420" height="250" rx="16" fill="${body}"/>
+  <text x="${tabX+94}" y="24" text-anchor="middle" font-size="16" font-weight="700" fill="${dark}" ${F}>${label}</text></g>`;
+ return`<svg viewBox="0 0 460 460" role="img" aria-label="Drie mappen: AI, Databanken en Ethiek en Privacy">
+ <ellipse cx="230" cy="440" rx="200" ry="12" fill="#000" opacity=".18"/>
+ ${folder(0,240,"#ffd84d","#ffe680","AI","#5a4700")}
+ ${folder(62,130,"#ff9b85","#ffb3a3","Databanken","#6b1f10")}
+ ${folder(124,20,"#ffffff","#ffffff","Ethiek &amp; Privacy","#1f33c9")}
+ <g transform="translate(0 124)">
+  <rect x="56" y="72" width="250" height="16" rx="8" fill="#e3e7f6"/><rect x="56" y="104" width="190" height="16" rx="8" fill="#e3e7f6"/><rect x="56" y="136" width="220" height="16" rx="8" fill="#e3e7f6"/><rect x="56" y="168" width="150" height="16" rx="8" fill="#e3e7f6"/>
+  <circle cx="372" cy="104" r="34" fill="#2f4bff"/><path d="M350 104c6-10 14-15 22-15s16 5 22 15c-6 10-14 15-22 15s-16-5-22-15z" fill="#fff"/><circle cx="372" cy="104" r="8" fill="#ff5b3a"/>
+  <g transform="rotate(-10 340 200)"><rect x="276" y="176" width="136" height="50" rx="10" fill="none" stroke="#ff5b3a" stroke-width="5"/><text x="344" y="210" text-anchor="middle" font-size="22" font-weight="700" fill="#ff5b3a" letter-spacing="3" ${F}>PRIVÉ</text></g>
+ </g></svg>`}
+
+/* ====== SCHERMEN ====== */
+function renderLogin(){view="login";
+ app.innerHTML=`<main class="login"><section class="l">
+  <div class="brand"><i></i>Digitaal Lab</div>
+  <h1>Welkom! Meld je aan om te starten.</h1>
+  <p class="sub">Vul je naam en je klas in. Je werk wordt bewaard op deze computer, dus gebruik altijd dezelfde naam.</p>
+  <form class="f" id="lf" novalidate>
+   <div class="two"><label>Voornaam<input id="vn" autocomplete="given-name" required></label><label>Familienaam<input id="fn" autocomplete="family-name" required></label></div>
+   <label>Klas<input id="kl" placeholder="bv. 3A" required></label>
+   <p class="err" id="lerr"></p>
+   <button class="btn" type="submit">Aanmelden</button>
+  </form></section>
+  <section class="r">${loginArt()}</section></main>`;
+ document.getElementById('lf').addEventListener('submit',e=>{e.preventDefault();
+  const v=id=>document.getElementById(id).value.trim();
+  if(!v('vn')||!v('fn')||!v('kl')){document.getElementById('lerr').textContent="Vul je voornaam, familienaam en klas in.";return}
+  U={voornaam:v('vn'),naam:v('fn'),klas:v('kl').toUpperCase()};D=loadData();save();renderHome()});
+ document.getElementById('vn').focus()}
+
+function topbar(){return`<div class="wrap bar"><div class="brand"><i></i>Digitaal Lab</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="who">${esc(U.voornaam)} ${esc(U.naam)} · ${esc(U.klas)}</span>${view!=="home"?`<button class="btn line" data-act="home">Startpagina</button>`:""}<button class="btn line" data-act="logout">Afmelden</button></div></div>`}
+
+function renderHome(){view="home";const d=filled(),pct=Math.round(d/REQ.length*100);
+ app.innerHTML=`<header class="top">${topbar()}<div class="wrap hero"><h1>Dag ${esc(U.voornaam)}, kies een onderwerp.</h1><p>Elk onderwerp is een map met teksten, filmpjes en vragen. Open de map die klaarstaat.</p></div></header>
+ <main class="wrap"><div class="tiles">${TOPICS.map(t=>t.open?`<button class="tile open" data-act="open">${icon(t.icon)}<h2>${esc(t.titel)}</h2><p>${esc(t.tekst)}</p>
+   <div class="st"><div class="meter" aria-label="voortgang"><i style="width:${pct}%"></i></div><span class="tag go">${D.submitted?"Ingeleverd":d?pct+"% ingevuld":"Start"}</span></div></button>`
+  :`<div class="tile locked" aria-disabled="true">${icon(t.icon)}<h2>${esc(t.titel)}</h2><p>${esc(t.tekst)}</p><div class="st"><span class="tag">${lockSvg} Binnenkort</span></div></div>`).join('')}</div></main>`;
+ window.scrollTo(0,0)}
+
+function renderModule(pi){view="module";cur=pi;const p=PARTS[pi];
+ app.innerHTML=`<header class="top">${topbar()}<div class="wrap mhead"><h1>Ethiek &amp; Privacy</h1>
+  <div class="mstats"><div class="meter" style="flex:1 1 180px"><i id="pbar"></i></div><span id="ptxt"></span></div></div></header>
+ <main class="wrap"><nav class="steps" aria-label="Delen">${PARTS.map((x,i)=>`<button class="step ${i===pi?"on":""}" data-act="part" data-p="${i}"><b>${i}</b>${esc(x.kort)}</button>`).join('')}</nav>
+ <div class="col">${D.submitted?`<div class="banner">Je hebt deze opdracht ingeleverd. Je kunt je antwoorden nog bekijken, maar niet meer aanpassen.</div>`:""}
+  <h2 class="part-title">${p.start?"Start":"Deel "+pi}. ${esc(p.titel)}</h2>
+  <section class="info"><div class="ihead"><h3>Lees eerst</h3><button class="say" data-act="say">Lees voor</button></div><div id="itxt">${p.info}</div></section>
+  ${p.video?videoBlock(pi,VIDEOS[p.video]):""}
+  ${p.qs.map(card).join('')}
+  <div class="nav">${pi>0?`<button class="btn ghost" data-act="part" data-p="${pi-1}">${pi===1?"Terug naar start":"Vorig deel"}</button>`:"<span></span>"}
+  ${pi<PARTS.length-1?`<button class="btn" data-act="part" data-p="${pi+1}">${p.start?"Start met deel 1":"Volgend deel"}</button>`:`<button class="btn" data-act="end">Naar inleveren</button>`}</div></div></main>`;
+ progress();window.scrollTo(0,0)}
+function videoBlock(pi,v){return`<section class="video"><div class="frame"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0" title="${esc(v.titel)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+ <div class="vb"><span style="font-size:15px"><strong>Filmpje:</strong> ${esc(v.titel)}<br><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Speelt het niet af? Open het op YouTube</a></span>
+ <label class="seen"><input type="checkbox" data-act="seen" data-p="${PARTS[pi].key}" ${D.seen[PARTS[pi].key]?"checked":""} ${D.submitted?"disabled":""}> Ik heb het filmpje bekeken</label></div></section>`}
+
+function card(q){const lock=!!D.submitted,pi=q.pk;const d=ans(q),ok=complete(q);
+ let h=`<article class="q ${ok?"filled":""} ${q.extra?"extra":""}" id="q-${q.id}"><div class="qh"><span class="n">Vraag ${q.nr}</span><span class="tag">${q.plat?esc(q.plat):TYPE[q.t]}</span>${q.extra?`<span class="tag go">Niet verplicht</span>`:""}<span class="st">${ok?`<span class="tag in">✓ Ingevuld</span>`:`<span class="tag">Nog in te vullen</span>`}</span></div>
+ <p class="qt">${esc(q.q)}</p>${q.hint&&!lock?`<p class="hint">${esc(q.hint)}</p>`:""}`;
+ if(q.vid&&!D.seen[pi]&&!lock)return h+`<div class="lock">${lockSvg} Bekijk eerst het filmpje hierboven en vink "Ik heb het filmpje bekeken" aan.</div></article>`;
+ return h+body(q,d,lock)+`</article>`}
+
+function body(q,d,lock){const dis=lock?"disabled":"",id=q.id;
+ switch(q.t){
+ case"swipe":{const next=d.indexOf(null),left=d.filter(x=>x===null).length;
+  const zic=[`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>`,
+   `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3.5"/><circle cx="17" cy="9" r="3"/><path d="M2 20c0-4 3-6 6-6s6 2 6 6M14 15c3-1 8 0 8 5"/></svg>`,
+   `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`];
+  const deck=next<0?`<div class="swdone"><strong>Alle kaartjes liggen op hun plaats!</strong> Kijk eens naar je drie vakken. Je klasgenoten kozen misschien anders, en dat mag. <mark>Privacy betekent: jij kiest zelf wie wat ziet.</mark> Eén ding hoort wel altijd bij "Niemand": je wachtwoord.${lock?"":" Wil je iets veranderen? Klik op een kaartje in een vak om het terug te nemen."}</div>`
+   :`<div class="deck">${d.map((v,i)=>v===null&&i!==next?i:-1).filter(i=>i>=0).slice(0,2).reverse().map((i,k,a)=>`<div class="swcard back${a.length-k}" aria-hidden="true"></div>`).join('')}
+     <div class="swcard swtop" data-sw="${id}" data-i="${next}" tabindex="-1"><small>Wie mag dit zien?</small>${esc(q.items[next])}</div></div>
+     <p class="hint" style="margin:0;text-align:center">Kaartje ${q.items.length-left+1} van ${q.items.length}</p>`;
+  return`<div class="sw">${deck}<div class="zones">${q.zones.map((z,zi)=>`<div class="zone z${zi}" data-zone="${zi}">
+   <button class="zh" data-act="swz" data-id="${id}" data-v="${zi}" ${lock||next<0?"disabled":""}>${zic[zi]} ${esc(z)}</button>
+   ${d.map((v,i)=>v===zi?`<button class="zchip" data-act="swback" data-id="${id}" data-i="${i}" ${dis} title="Terugnemen">${esc(q.items[i])}</button>`:"").join('')}</div>`).join('')}</div></div>`}
+ case"mc":return`<div class="opts">${q.opts.map((o,i)=>`<button class="opt ${d===i?"sel":""}" data-act="mc" data-id="${id}" data-i="${i}" ${dis} aria-pressed="${d===i}"><span class="box"></span><span>${esc(o)}</span></button>`).join('')}</div>`;
+ case"multi":return`<div class="opts">${q.opts.map((o,i)=>{const s=d.includes(i);return`<button class="opt sq ${s?"sel":""}" data-act="multi" data-id="${id}" data-i="${i}" ${dis} aria-pressed="${s}"><span class="box"></span><span>${esc(o)}</span></button>`}).join('')}</div>`;
+ case"tf":return`<div class="rows">${q.items.map((it,i)=>`<div class="row"><span class="txt">${esc(it[0])}</span><div class="seg">${[[true,"Waar"],[false,"Niet waar"]].map(([v,l])=>`<button class="${d[i]===v?"sel":""}" data-act="tf" data-id="${id}" data-i="${i}" data-v="${v?1:0}" ${dis}>${l}</button>`).join('')}</div></div>`).join('')}</div>`;
+ case"sort":return`<div class="rows">${q.items.map((it,i)=>`<div class="row"><span class="txt">${esc(it[0])}</span><div class="seg">${q.cats.map((c,ci)=>`<button class="${d[i]===ci?"sel":""}" data-act="sort" data-id="${id}" data-i="${i}" data-v="${ci}" ${dis}>${esc(c)}</button>`).join('')}</div></div>`).join('')}</div>`;
+ case"order":return`<div class="rows">${d.map((it,pos)=>`<div class="ord"><span class="nr">${pos+1}</span><span class="txt">${esc(q.items[it])}</span>${lock?"":`<span class="mv"><button data-act="up" data-id="${id}" data-i="${pos}" ${pos===0?"disabled":""} aria-label="Hoger">▲</button><button data-act="down" data-id="${id}" data-i="${pos}" ${pos===d.length-1?"disabled":""} aria-label="Lager">▼</button></span>`}</div>`).join('')}</div>${lock||D.touched?.[id]?"":`<p class="hint" style="margin:0">Staat alles al goed? Verschuif toch minstens één keer of klik <button class="say" data-act="okorder" data-id="${id}">Deze volgorde klopt</button></p>`}`;
+ case"gap":return`<p class="gap">${q.segs.map((s,i)=>esc(s)+(i<q.sels.length?`<select data-act="gap" data-id="${id}" data-i="${i}" ${dis} aria-label="Keuze ${i+1}"><option value="">kies…</option>${q.sels[i].o.map((o,oi)=>`<option value="${oi}" ${String(d[i])===String(oi)?"selected":""}>${esc(o)}</option>`).join('')}</select>`:"")).join('')}</p>`;
+ case"match":return`<div class="rows">${q.pairs.map((p,i)=>`<div class="row"><span class="txt">${esc(p[0])}</span><select data-act="match" data-id="${id}" data-i="${i}" ${dis} aria-label="Recht voor situatie ${i+1}"><option value="">kies een recht…</option>${q.rights.map(r=>`<option value="${r}" ${String(d[i])===String(r)?"selected":""}>${esc(q.pairs[r][1])}</option>`).join('')}</select></div>`).join('')}</div>`;
+ case"social":{
+  const hs=(i,inner)=>`<g class="hs ${d.includes(i)?"sel":""}" data-act="soc" data-id="${id}" data-i="${i}" tabindex="${lock?-1:0}" role="button" aria-pressed="${d.includes(i)}" aria-label="${esc(q.spots[i][0])}">${inner}</g>`;
+  const fr=(i,t,c="")=>`<button class="frag ${c} ${d.includes(i)?"sel":""}" data-act="soc" data-id="${id}" data-i="${i}" ${dis} aria-pressed="${d.includes(i)}">${t.includes('<svg')?t:esc(t)}</button>`;
+  return`<div class="sm ${lock?"locked":""}"><div class="phone">${SCENES[q.scene](hs,fr)}</div>
+  <div class="chips"><strong>Jij duidde aan:</strong> ${d.length?d.slice().sort((a,b)=>a-b).map(i=>`<span class="chip">${esc(q.spots[i][0])}</span>`).join(''):`<span class="note">nog niets. Klik op voorwerpen in de foto of op stukjes tekst.</span>`}</div></div>`}
+ case"scale":return`<div class="scale">${SCALE.map((l,i)=>`<button class="${d.v===i?"sel":""}" data-act="scale" data-id="${id}" data-i="${i}" ${dis}>${l}</button>`).join('')}</div><label><span style="font-weight:600;font-size:15px">${esc(q.ask)}</span><textarea data-act="scaletxt" data-id="${id}" ${dis}>${esc(d.txt)}</textarea></label><div class="cnt" id="c-${id}">${d.txt.trim().length} / minstens ${q.min} tekens</div>`;
+ case"open":return`<textarea data-act="open" data-id="${id}" ${dis} aria-label="Jouw antwoord">${esc(d)}</textarea><div class="cnt" id="c-${id}">${d.trim().length} / minstens ${q.min} tekens</div>`}}
+
+function progress(){const d=filled();const b=document.getElementById('pbar');if(!b)return;b.style.width=d/REQ.length*100+"%";
+ document.getElementById('ptxt').textContent=d+" van "+REQ.length+" vragen ingevuld";
+ document.querySelectorAll('.step').forEach((s,i)=>{const ok=partFilled(i);s.classList.toggle('done',ok);s.querySelector('b').textContent=ok?"✓":i})}
+function rerender(id,keepFocus){const el=document.getElementById('q-'+id);if(!el)return;
+ const f=document.activeElement,fi=f&&el.contains(f)?f.dataset.i:null;el.outerHTML=card(qById(id));
+ if(fi!==null){const n=document.querySelector(`#q-${id} [data-i="${fi}"]`);if(n)n.focus({preventScroll:true})}progress()}
+function refreshStatus(id){const q=qById(id),el=document.getElementById('q-'+id);if(!el)return;const ok=complete(q);el.classList.toggle('filled',ok);
+ el.querySelector('.st').innerHTML=ok?`<span class="tag in">✓ Ingevuld</span>`:`<span class="tag">Nog in te vullen</span>`;progress()}
+
+function renderEnd(){view="end";const d=filled(),left=REQ.length-d;
+ app.innerHTML=`<header class="top">${topbar()}<div class="wrap hero"><h1>${D.submitted?"Ingeleverd. Goed gedaan, "+esc(U.voornaam)+"!":left?"Bijna klaar!":"Alles ingevuld!"}</h1>
+ <p>${D.submitted?"Je leerkracht bekijkt je antwoorden en geeft je later je resultaat.":left?`Je moet nog ${left} ${left===1?"vraag":"vragen"} invullen. Klik hieronder op een deel om verder te werken.`:"Kijk je antwoorden gerust nog eens na. Ben je zeker? Lever dan in."}</p></div></header>
+ <main class="wrap"><div class="end">
+ <table class="tbl"><thead><tr><th>Deel</th><th class="r">Ingevuld</th></tr></thead><tbody>${PARTS.map((p,i)=>{const rq=p.qs.filter(q=>!q.extra);
+  return`<tr><td><button class="btn ghost" style="min-height:40px;padding:4px 10px;text-align:left" data-act="part" data-p="${i}">${p.start?"Start":i}. ${esc(p.titel)}</button></td><td class="r">${rq.filter(complete).length} / ${rq.length}</td></tr>`}).join('')}</tbody></table>
+ <section class="info"><h3 style="font-size:20px;margin-bottom:10px">Inleveren</h3>
+ ${D.submitted?`<p>Download je resultatenbestand en lever het in zoals je leerkracht vraagt (bijvoorbeeld bij de opdracht in Teams).</p>
+ <div class="qf"><button class="btn" data-act="dl">Download resultaat</button><button class="btn ghost" data-act="copy">Kopieer resultaat</button><span class="note" id="dlmsg"></span></div>`
+ :`<p>Na het inleveren kun je niets meer aanpassen. Daarna download je je resultatenbestand.</p><div class="qf"><button class="btn" data-act="submit" ${left?"disabled":""}>Inleveren</button>${left?`<span class="note">Vul eerst alle vragen in.</span>`:""}</div>`}</section>
+ <p class="note">Wil je meer weten? Bekijk de <a href="https://www.vrt.be/vrtnws/nl/2024/03/12/data-en-privacy/interactieve-video/" target="_blank" rel="noopener">interactieve videoles Data en privacy van VRT EDUbox</a>.</p>
+ </div></main>`;window.scrollTo(0,0)}
+function modal(){const m=document.createElement('div');m.className="modal";m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt" style="font-size:22px">Ben je zeker?</h3><p style="margin:0">Na het inleveren kun je je antwoorden niet meer aanpassen.</p><div class="qf"><button class="btn" data-m="yes">Ja, lever in</button><button class="btn ghost" data-m="no">Nee, nog even nakijken</button></div></div>`;
+ document.body.appendChild(m);m.querySelector('[data-m=no]').focus();
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==m)return;
+  if(b&&b.dataset.m==="yes"){D.submitted=new Date().toLocaleString('nl-BE');save();m.remove();renderEnd()}else m.remove()})}
+
+/* ====== RAPPORT (zonder juiste antwoorden, zodat leerlingen die niet kunnen doorgeven) ====== */
+function fmt(q,d){switch(q.t){
+ case"swipe":return q.zones.map((z,zi)=>`  ${z}: ${q.items.filter((it,i)=>d[i]===zi).join(", ")||"-"}`).join("\n");
+ case"mc":return"  "+q.opts[d];case"multi":return d.map(i=>"  - "+q.opts[i]).join("\n");
+ case"social":return d.length?d.map(i=>"  - "+q.spots[i][0]).join("\n"):"  (niets aangeduid)";
+ case"tf":return q.items.map((it,i)=>`  - ${it[0]} -> ${d[i]?"waar":"niet waar"}`).join("\n");
+ case"sort":return q.items.map((it,i)=>`  - ${it[0]} -> ${q.cats[d[i]]}`).join("\n");
+ case"order":return d.map((it,p)=>`  ${p+1}. ${q.items[it]}`).join("\n");
+ case"gap":return q.sels.map((s,i)=>`  ${i+1}. ${s.o[d[i]]??"-"}`).join("\n");
+ case"match":return q.pairs.map((p,i)=>`  - ${p[0]} -> ${q.pairs[d[i]]?.[1]??"-"}`).join("\n");
+ case"scale":return`  ${SCALE[d.v]??"-"}\n  Uitleg: ${d.txt.trim()}`;case"open":return"  "+d.trim()}}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase()}
+function report(){const tot=ALLQ.filter(scored).reduce((s,q)=>s+pts(q),0);
+ const L=["DIGITAAL LAB - ETHIEK & PRIVACY","Leerling: "+U.voornaam+" "+U.naam,"Klas: "+U.klas,"Gestart: "+D.start,"Ingeleverd: "+D.submitted,
+ "Score op de gesloten vragen: "+nf(tot)+" / "+nf(MAXPTS)+"  (open vragen en meningen: door de leerkracht)",
+ "Filmpjes bekeken: "+PARTS.map((p,i)=>p.video?(p.kort+": "+(D.seen[p.key]?"ja":"nee")):null).filter(Boolean).join(", "),""];
+ PARTS.forEach((p,pi)=>{L.push("=== "+(p.start?"Start":"Deel "+pi)+": "+p.titel+" ===");p.qs.forEach(q=>{
+  L.push(`Vraag ${q.nr} [${q.plat||TYPE[q.t]}]${q.extra?" (extra)":""}`,q.q,complete(q)?fmt(q,D.a[q.id]):"  (niet beantwoord)","")})});
+ const data=JSON.stringify({v:2,u:U,a:D.a,s:tot});
+ L.push("--- Gegevens voor de leerkracht (niet aanpassen) ---","DATA:"+btoa(unescape(encodeURIComponent(data))),"CODE:"+hash(data+"|digitaal-lab"));
+ return L.join("\n")}
+function fname(){return("EthiekPrivacy_"+U.klas+"_"+U.voornaam+"_"+U.naam).replace(/[^\p{L}\p{N}_-]+/gu,"")+".txt"}
+
+/* ====== VOORLEZEN ====== */
+function speak(btn){try{const ss=window.speechSynthesis;if(!ss)throw 0;if(ss.speaking){ss.cancel();btn.textContent="Lees voor";return}
+ const u=new SpeechSynthesisUtterance(document.getElementById('itxt').textContent.replace(/\s+/g," "));u.lang="nl-BE";u.rate=.92;
+ const v=ss.getVoices().find(x=>/^nl/i.test(x.lang));if(v)u.voice=v;u.onend=()=>{btn.textContent="Lees voor"};ss.speak(u);btn.textContent="Stop voorlezen"}catch(e){btn.textContent="Voorlezen werkt niet in deze browser"}}
+const hush=()=>{try{speechSynthesis.cancel()}catch(x){}};
+
+/* ====== EVENTS ====== */
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const act=b.dataset.act,id=b.dataset.id,i=+b.dataset.i;
+ if(act==="seen"||b.tagName==="SELECT"||b.tagName==="TEXTAREA")return;
+ switch(act){
+ case"home":hush();renderHome();return;
+ case"logout":try{localStorage.removeItem(STORE+":user")}catch(x){}hush();U=D=null;renderLogin();return;
+ case"open":renderModule(D.lastPart||0);return;
+ case"part":hush();D.lastPart=+b.dataset.p;save();renderModule(+b.dataset.p);return;
+ case"end":hush();renderEnd();return;
+ case"say":speak(b);return;
+ case"submit":modal();return;
+ case"dl":{const t="﻿"+report();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:"text/plain;charset=utf-8"}));a.download=fname();document.body.appendChild(a);a.click();a.remove();
+  document.getElementById('dlmsg').textContent="Bestand: "+fname()+". Niets gedownload? Gebruik Kopieer resultaat."}catch(x){document.getElementById('dlmsg').textContent="Downloaden lukt hier niet. Gebruik Kopieer resultaat."}return}
+ case"copy":{const t=report();navigator.clipboard.writeText(t).then(()=>{document.getElementById('dlmsg').textContent="Gekopieerd! Plak het in een Word-document of in Teams."},()=>{document.getElementById('dlmsg').innerHTML=`Kopiëren lukt niet automatisch. Selecteer de tekst hieronder:<pre class="rep">${esc(t)}</pre>`});return}}
+ if(D.submitted||!id)return;
+ const q=qById(id),d=ans(q);
+ switch(act){
+ case"mc":D.a[id]=i;break;
+ case"multi":case"soc":{const k=d.indexOf(i);k<0?d.push(i):d.splice(k,1);break}
+ case"tf":d[i]=b.dataset.v==="1";break;
+ case"sort":d[i]=+b.dataset.v;break;
+ case"scale":d.v=i;break;
+ case"up":[d[i-1],d[i]]=[d[i],d[i-1]];(D.touched??={})[id]=1;break;
+ case"down":[d[i+1],d[i]]=[d[i],d[i+1]];(D.touched??={})[id]=1;break;
+ case"okorder":(D.touched??={})[id]=1;break;
+ case"swz":{const n=d.indexOf(null);if(n<0)return;d[n]=+b.dataset.v;break}
+ case"swback":d[i]=null;break;
+ default:return}
+ save();rerender(id)});
+app.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g.hs');if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+app.addEventListener('change',e=>{const b=e.target,act=b.dataset.act;if(D?.submitted)return;
+ if(act==="seen"){D.seen[b.dataset.p]=b.checked;save();ALLQ.filter(q=>q.vid&&q.pk===b.dataset.p).forEach(q=>rerender(q.id));return}
+ if(act==="gap"||act==="match"){const q=qById(b.dataset.id);ans(q)[+b.dataset.i]=b.value;save();refreshStatus(q.id)}});
+app.addEventListener('input',e=>{const b=e.target,act=b.dataset.act;if(act!=="open"&&act!=="scaletxt")return;const q=qById(b.dataset.id);
+ if(act==="open")D.a[q.id]=b.value;else ans(q).txt=b.value;
+ const c=document.getElementById('c-'+q.id);if(c)c.textContent=b.value.trim().length+" / minstens "+q.min+" tekens";save();refreshStatus(q.id)});
+
+/* ====== SLEEPSPEL ====== */
+let drag=null;
+app.addEventListener('pointerdown',e=>{const c=e.target.closest('.swcard.swtop');if(!c||D?.submitted)return;
+ drag={c,x:e.clientX,y:e.clientY,moved:false};c.setPointerCapture(e.pointerId);c.classList.add('drag')});
+app.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;
+ drag.c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;
+ drag.c.style.pointerEvents='none';const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('.zone');drag.c.style.pointerEvents='';
+ document.querySelectorAll('.zone.hot').forEach(x=>x!==z&&x.classList.remove('hot'));if(z)z.classList.add('hot')});
+function endDrag(e){if(!drag)return;const c=drag.c,id=c.dataset.sw,i=+c.dataset.i;
+ c.style.pointerEvents='none';const z=document.elementFromPoint(e.clientX,e.clientY)?.closest('.zone');c.style.pointerEvents='';drag=null;
+ if(z&&e.type==="pointerup"){const q=qById(id);ans(q)[i]=+z.dataset.zone;save();rerender(id)}else{c.classList.remove('drag');c.style.transform='';document.querySelectorAll('.zone.hot').forEach(x=>x.classList.remove('hot'))}}
+app.addEventListener('pointerup',endDrag);app.addEventListener('pointercancel',endDrag);
+
+/* ====== START ====== */
+try{const s=localStorage.getItem(STORE+":user");if(s){U=JSON.parse(s);D=loadData()}}catch(e){U=null}
+U?renderHome():renderLogin();
+}
+</script>
+</body>
+</html>
