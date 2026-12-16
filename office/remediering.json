@@ -1,0 +1,325 @@
+{
+ "versie": 1,
+ "pakketten": [
+  {
+   "id": "word-demo",
+   "titel": "Remediëring Word (voorbeeld)",
+   "zout": "54d8c0367f80b6d5",
+   "max_pogingen": 3,
+   "gemaakt": "2026-12-16 14:48",
+   "oefeningen": {
+    "W-AFBEELDING": {
+     "titel": "Een afbeelding invoegen met tekstterugloop",
+     "vaardigheid": "afbeeldingen",
+     "programma": "Word",
+     "uitleg": "Een afbeelding maakt je tekst aantrekkelijker. Met tekstterugloop bepaal je hoe de tekst rond de afbeelding loopt.",
+     "stappen": [
+      "Download het startbestand en open het in Word.",
+      "Zet de cursor in de eerste alinea onder 'Waarom we blijven scrollen'.",
+      "Klik op Invoegen > Afbeeldingen > Stockafbeeldingen (of Online afbeeldingen) en kies een afbeelding over een smartphone.",
+      "Maak de afbeelding kleiner, zodat ze ongeveer een derde van de breedte inneemt.",
+      "Klik op de afbeelding, kies Indeling (of het icoon naast de afbeelding) en zet Tekstterugloop op Vierkant.",
+      "Sla het bestand op en laad het hier op."
+     ],
+     "startbestand": "start/sociale-media_met-kopstijlen.docx",
+     "slaaggrens": 0.8,
+     "controles": [
+      {
+       "id": "afb",
+       "type": "afbeeldingen",
+       "min": 1,
+       "punten": 4,
+       "label": "Er staat een afbeelding in het document",
+       "hint": "Voeg een afbeelding in via Invoegen > Afbeeldingen."
+      },
+      {
+       "id": "terugloop",
+       "type": "tekstterugloop",
+       "punten": 3,
+       "label": "De tekst loopt rond de afbeelding (Vierkant of Strak)",
+       "hint": "Klik op de afbeelding en zet Tekstterugloop op Vierkant. 'In tekstregel' telt niet."
+      },
+      {
+       "id": "tekst",
+       "type": "tekst_behouden",
+       "min_tekens": 6387,
+       "punten": 1,
+       "verplicht": true,
+       "label": "De tekst is volledig behouden",
+       "hint": "Er is tekst verdwenen. Zonder de volledige tekst kun je niet slagen. Begin opnieuw met het startbestand en verwijder geen tekst."
+      }
+     ]
+    },
+    "W-INHOUDSOPGAVE": {
+     "titel": "Een automatische inhoudsopgave maken",
+     "vaardigheid": "inhoudsopgave",
+     "programma": "Word",
+     "uitleg": "Een automatische inhoudsopgave maakt Word zelf op basis van de kopstijlen. In dit startbestand zijn de kopstijlen al ingesteld.",
+     "stappen": [
+      "Download het startbestand en open het in Word.",
+      "Zet de cursor vooraan de titel 'Inleiding'.",
+      "Ga naar Invoegen > Pagina-einde, zodat 'Inleiding' op een nieuwe pagina begint.",
+      "Zet de cursor op de lege eerste pagina, onder de titel van de tekst.",
+      "Klik op Verwijzingen > Inhoudsopgave en kies Automatische inhoudsopgave 1.",
+      "Sla het bestand op en laad het hier op."
+     ],
+     "startbestand": "start/sociale-media_met-kopstijlen.docx",
+     "slaaggrens": 0.8,
+     "controles": [
+      {
+       "id": "toc",
+       "type": "inhoudsopgave",
+       "punten": 4,
+       "label": "Er staat een automatische inhoudsopgave in",
+       "hint": "Gebruik Verwijzingen > Inhoudsopgave. Een zelf getypte lijst telt niet."
+      },
+      {
+       "id": "toc-voor",
+       "type": "inhoudsopgave_voor_tekst",
+       "eerste_kop": "Inleiding",
+       "punten": 2,
+       "label": "De inhoudsopgave staat vooraan",
+       "hint": "De inhoudsopgave moet vóór de eerste hoofdtitel staan."
+      },
+      {
+       "id": "einde",
+       "type": "pagina_einden",
+       "min": 1,
+       "punten": 1,
+       "label": "Er staat een pagina-einde na de inhoudsopgave",
+       "hint": "Gebruik Invoegen > Pagina-einde, niet een reeks lege regels."
+      },
+      {
+       "id": "tekst",
+       "type": "tekst_behouden",
+       "min_tekens": 6387,
+       "punten": 2,
+       "verplicht": true,
+       "label": "De tekst is volledig behouden",
+       "hint": "Er is tekst verdwenen. Zonder de volledige tekst kun je niet slagen. Begin opnieuw met het startbestand en verwijder geen tekst."
+      }
+     ]
+    },
+    "W-KOPSTIJLEN": {
+     "titel": "Tussentitels opmaken met kopstijlen",
+     "vaardigheid": "kopstijlen",
+     "programma": "Word",
+     "uitleg": "Met kopstijlen geef je Word de structuur van je tekst. Hoofdtitels krijgen Kop 1, tussentitels krijgen Kop 2. Dat is nodig voor een inhoudsopgave en het navigatievenster.",
+     "stappen": [
+      "Download het startbestand en open het in Word.",
+      "Zet de cursor in de hoofdtitel 'Inleiding'.",
+      "Klik op het tabblad Start, in de groep Stijlen, op Kop 1.",
+      "Doe hetzelfde voor alle hoofdtitels: Hoe het allemaal begon, Waarom we blijven scrollen, De goede kanten, De schaduwkant, Tips voor een gezonde balans, Besluit.",
+      "Geef de tussentitels de stijl Kop 2: Van chatprogramma tot app, Van tekst naar beeld, Het algoritme, Likes en meldingen, Contact met vrienden en familie, Leren en creatief zijn, Vergelijken met anderen, Privacy en pesten, Slaap en concentratie.",
+      "Controleer via Beeld > Navigatievenster: alle titels moeten daar onder elkaar staan.",
+      "Sla het bestand op en laad het hier op."
+     ],
+     "startbestand": "start/sociale-media_zonder-opmaak.docx",
+     "slaaggrens": 0.8,
+     "controles": [
+      {
+       "id": "kop1",
+       "type": "koppen",
+       "niveau": 1,
+       "teksten": [
+        "Inleiding",
+        "Hoe het allemaal begon",
+        "Waarom we blijven scrollen",
+        "De goede kanten",
+        "De schaduwkant",
+        "Tips voor een gezonde balans",
+        "Besluit"
+       ],
+       "punten": 4,
+       "label": "Hoofdtitels hebben de stijl Kop 1",
+       "hint": "Niet alle hoofdtitels hebben Kop 1. Kijk in het navigatievenster welke ontbreken."
+      },
+      {
+       "id": "kop2",
+       "type": "koppen",
+       "niveau": 2,
+       "teksten": [
+        "Van chatprogramma tot app",
+        "Van tekst naar beeld",
+        "Het algoritme",
+        "Likes en meldingen",
+        "Contact met vrienden en familie",
+        "Leren en creatief zijn",
+        "Vergelijken met anderen",
+        "Privacy en pesten",
+        "Slaap en concentratie"
+       ],
+       "punten": 4,
+       "label": "Tussentitels hebben de stijl Kop 2",
+       "hint": "Niet alle tussentitels hebben Kop 2. Een tussentitel staat onder een hoofdtitel en is korter."
+      },
+      {
+       "id": "tekst",
+       "type": "tekst_behouden",
+       "min_tekens": 6387,
+       "punten": 2,
+       "verplicht": true,
+       "label": "De tekst is volledig behouden",
+       "hint": "Er is tekst verdwenen. Zonder de volledige tekst kun je niet slagen. Begin opnieuw met het startbestand en verwijder geen tekst."
+      }
+     ]
+    },
+    "W-OPSOMMING": {
+     "titel": "Een opsomming maken",
+     "vaardigheid": "opsommingen",
+     "programma": "Word",
+     "uitleg": "Met een opsomming zet je losse punten overzichtelijk onder elkaar. Word zet zelf de bolletjes of cijfers en laat de tekst netjes inspringen.",
+     "stappen": [
+      "Download het startbestand en open het in Word.",
+      "Zoek de tips onder de titel 'Tips voor een gezonde balans'.",
+      "Selecteer de zes tips, van 'Zet meldingen uit' tot en met 'Doe minstens één activiteit'.",
+      "Klik op Start > Opsommingstekens.",
+      "Controleer of elke tip een eigen bolletje heeft.",
+      "Sla het bestand op en laad het hier op."
+     ],
+     "startbestand": "start/sociale-media_met-kopstijlen.docx",
+     "slaaggrens": 0.8,
+     "controles": [
+      {
+       "id": "lijst",
+       "type": "opsomming_teksten",
+       "teksten": [
+        "Zet meldingen uit voor apps ",
+        "Leg je gsm 's nachts buiten ",
+        "Spreek met jezelf een vaste ",
+        "Ontvolg accounts waarvan je ",
+        "Denk na voor je iets post: w",
+        "Doe minstens één activiteit "
+       ],
+       "punten": 5,
+       "label": "De zes tips staan in een opsomming",
+       "hint": "Niet alle tips staan in de opsomming. Selecteer alle zes de tips en klik op Opsommingstekens."
+      },
+      {
+       "id": "geen-extra",
+       "type": "opsomming_max",
+       "max": 8,
+       "punten": 1,
+       "label": "Alleen de tips staan in de opsomming",
+       "hint": "Er staan te veel alinea's in een opsomming. Zet alleen de tips in de lijst."
+      },
+      {
+       "id": "tekst",
+       "type": "tekst_behouden",
+       "min_tekens": 6387,
+       "punten": 2,
+       "verplicht": true,
+       "label": "De tekst is volledig behouden",
+       "hint": "Er is tekst verdwenen. Zonder de volledige tekst kun je niet slagen. Begin opnieuw met het startbestand en verwijder geen tekst."
+      }
+     ]
+    },
+    "W-PAGINAINDELING": {
+     "titel": "Marges en pagina-einden",
+     "vaardigheid": "pagina-indeling",
+     "programma": "Word",
+     "uitleg": "Met de pagina-indeling bepaal je hoe je pagina's eruitzien. Een pagina-einde zorgt ervoor dat een nieuw hoofdstuk altijd bovenaan een nieuwe pagina begint, ook als de tekst erboven verandert.",
+     "stappen": [
+      "Download het startbestand en open het in Word.",
+      "Klik op Indeling > Marges > Aangepaste marges en zet alle vier de marges op 2 cm.",
+      "Zet de cursor vooraan elke hoofdtitel, behalve 'Inleiding'.",
+      "Klik telkens op Invoegen > Pagina-einde. Gebruik geen lege regels (Enter).",
+      "Controleer dat elke hoofdtitel nu bovenaan een pagina staat.",
+      "Sla het bestand op en laad het hier op."
+     ],
+     "startbestand": "start/sociale-media_met-kopstijlen.docx",
+     "slaaggrens": 0.8,
+     "controles": [
+      {
+       "id": "marges",
+       "type": "marges",
+       "cm": 2.0,
+       "punten": 3,
+       "label": "Alle marges staan op 2 cm",
+       "hint": "Kies Indeling > Marges > Aangepaste marges en vul bij boven, onder, links en rechts 2 cm in."
+      },
+      {
+       "id": "eindes",
+       "type": "pagina_einden",
+       "min": 6,
+       "punten": 4,
+       "label": "Er staan minstens 6 pagina-einden",
+       "hint": "Zet vóór elke hoofdtitel (behalve Inleiding) een pagina-einde via Invoegen > Pagina-einde."
+      },
+      {
+       "id": "tekst",
+       "type": "tekst_behouden",
+       "min_tekens": 6387,
+       "punten": 1,
+       "verplicht": true,
+       "label": "De tekst is volledig behouden",
+       "hint": "Er is tekst verdwenen. Zonder de volledige tekst kun je niet slagen. Begin opnieuw met het startbestand en verwijder geen tekst."
+      }
+     ]
+    },
+    "W-PAGINANUMMERS": {
+     "titel": "Paginanummers en een koptekst",
+     "vaardigheid": "kop- en voettekst",
+     "programma": "Word",
+     "uitleg": "Paginanummers zet je in de voettekst. Word telt dan zelf verder, ook als je tekst bijkomt. In de koptekst zet je informatie die op elke pagina moet staan.",
+     "stappen": [
+      "Download het startbestand en open het in Word.",
+      "Klik op Invoegen > Paginanummer > Onder aan pagina en kies een nummer in het midden.",
+      "Dubbelklik bovenaan de pagina om de koptekst te openen.",
+      "Typ in de koptekst je voornaam en je klas.",
+      "Klik op Koptekst en voettekst sluiten.",
+      "Sla het bestand op en laad het hier op."
+     ],
+     "startbestand": "start/sociale-media_met-kopstijlen.docx",
+     "slaaggrens": 0.8,
+     "controles": [
+      {
+       "id": "pagnr",
+       "type": "paginanummer",
+       "plaats": "voettekst",
+       "punten": 4,
+       "label": "Er staan automatische paginanummers in de voettekst",
+       "hint": "Gebruik Invoegen > Paginanummer > Onder aan pagina. Zelf een cijfer typen telt niet."
+      },
+      {
+       "id": "kop",
+       "type": "koptekst_tekst",
+       "min_tekens": 3,
+       "punten": 3,
+       "label": "De koptekst bevat tekst",
+       "hint": "Dubbelklik bovenaan de pagina en typ je voornaam en klas in de koptekst."
+      },
+      {
+       "id": "tekst",
+       "type": "tekst_behouden",
+       "min_tekens": 6387,
+       "punten": 1,
+       "verplicht": true,
+       "label": "De tekst is volledig behouden",
+       "hint": "Er is tekst verdwenen. Zonder de volledige tekst kun je niet slagen. Begin opnieuw met het startbestand en verwijder geen tekst."
+      }
+     ]
+    }
+   },
+   "codes": [
+    {
+     "h": "4541783b5f1617225ecba27a68eefe8430fab620de3b380ac10a4df320c2fb2e",
+     "oefeningen": [
+      "W-KOPSTIJLEN",
+      "W-INHOUDSOPGAVE",
+      "W-PAGINANUMMERS",
+      "W-OPSOMMING",
+      "W-AFBEELDING",
+      "W-PAGINAINDELING"
+     ]
+    },
+    {
+     "h": "d938fd9a5f657ed3accd9d95977a574c10a67ff0e7344f2ef9c80b76385ea3bc",
+     "oefeningen": [
+      "W-KOPSTIJLEN"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -218,6 +218,19 @@ textarea:focus{border-color:var(--blue);outline:none}
 .zchip:not([disabled]):hover{border-color:var(--coral)}
 .swdone{background:var(--sunsoft);border-radius:14px;padding:14px 16px}.swdone mark{background:none;color:inherit;font-weight:700}
 @media(max-width:560px){.zones{grid-template-columns:1fr}.zone{min-height:0}}
+/* office */
+.ofcard{text-align:left;width:100%;cursor:pointer;font:inherit;color:inherit}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.ofcard:hover{border-color:var(--blue)}
+.ofsteps{margin:0;padding-left:24px}.ofsteps li{margin:5px 0}
+.ofdrop{display:grid;gap:4px;place-items:center;text-align:center;border:2px dashed var(--blue);border-radius:14px;padding:26px 16px;cursor:pointer;background:color-mix(in srgb,var(--blue) 5%,var(--card))}
+.ofdrop.over,.ofdrop:hover{background:color-mix(in srgb,var(--blue) 12%,var(--card))}
+.ofscore{display:flex;gap:16px;align-items:center}.ofscore b{font-size:44px;line-height:1;color:var(--blue)}
+.ofres{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ofres li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.ofres li.y{background:var(--oksoft)}.ofres li.n{background:var(--badsoft)}
+.ofres .ic{flex:none;width:24px;font-weight:700}.ofres li.y .ic{color:var(--ok)}.ofres li.n .ic{color:var(--bad)}
+.ofcode input{text-transform:uppercase;letter-spacing:2px;font-weight:600}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;padding:20px;z-index:20}
 .modal>div{background:var(--card);border-radius:18px;padding:24px;max-width:440px;display:grid;gap:14px}
@@ -243,7 +256,8 @@ const VIDEOS = {
 const TOPICS = [
   {id:"ethiek", titel:"Ethiek & Privacy", tekst:"Wie weet wat over jou? Ontdek je digitale voetafdruk, je rechten en wat juist is online.", open:true, icon:"eye"},
   {id:"db", titel:"Databanken", tekst:"Hoe bewaren bedrijven en scholen al hun gegevens? Tabellen, records en zoeken.", open:false, icon:"db"},
-  {id:"ai", titel:"Artificiële Intelligentie", tekst:"Hoe leert een computer? Chatbots, deepfakes en slimme systemen.", open:false, icon:"ai"}
+  {id:"ai", titel:"Artificiële Intelligentie", tekst:"Hoe leert een computer? Chatbots, deepfakes en slimme systemen.", open:false, icon:"ai"},
+  {id:"office", titel:"Microsoft Office", tekst:"Remediëring met je persoonlijke code: oefen de onderdelen van je toets die nog niet goed gingen.", open:true, icon:"office"}
 ];
 const STORE="lo2";
 
@@ -482,6 +496,7 @@ const partFilled=pi=>PARTS[pi].qs.filter(q=>!q.extra).every(complete);
 /* ====== ICONEN EN LOGIN-TEKENING ====== */
 function icon(k){const c={eye:`<circle cx="32" cy="32" r="30" fill="var(--blue)"/><path d="M10 32c6-10 14-15 22-15s16 5 22 15c-6 10-14 15-22 15S16 42 10 32z" fill="#fff"/><circle cx="32" cy="32" r="9" fill="var(--coral)"/><circle cx="32" cy="32" r="4" fill="#17181f"/><circle cx="29" cy="29" r="2" fill="#fff"/>`,
  db:`<circle cx="32" cy="32" r="30" fill="var(--soft)"/><ellipse cx="32" cy="20" rx="14" ry="5" fill="var(--mute)"/><path d="M18 20v24c0 3 6 5 14 5s14-2 14-5V20c0 3-6 5-14 5s-14-2-14-5z" fill="var(--mute)" opacity=".7"/><path d="M18 32c0 3 6 5 14 5s14-2 14-5" stroke="var(--card)" stroke-width="2" fill="none"/>`,
+ office:`<circle cx="32" cy="32" r="30" fill="var(--coral)"/><path d="M22 14h15l9 9v27H22z" fill="#fff"/><path d="M37 14v9h9" fill="#ffd2c7"/><path d="M27 31h14M27 37h14M27 43h9" stroke="var(--coral)" stroke-width="3" stroke-linecap="round"/>`,
  ai:`<circle cx="32" cy="32" r="30" fill="var(--soft)"/><rect x="18" y="20" width="28" height="24" rx="6" fill="var(--mute)" opacity=".75"/><circle cx="27" cy="31" r="3" fill="var(--card)"/><circle cx="37" cy="31" r="3" fill="var(--card)"/><path d="M27 38h10" stroke="var(--card)" stroke-width="2.5" stroke-linecap="round"/><path d="M32 20v-6M18 32h-5M46 32h5" stroke="var(--mute)" stroke-width="3" stroke-linecap="round"/>`};
  return`<svg viewBox="0 0 64 64" aria-hidden="true">${c[k]}</svg>`}
 const lockSvg=`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" fill="none"/></svg>`;
@@ -525,7 +540,7 @@ function topbar(){return`<div class="wrap bar"><div class="brand"><i></i>Digitaa
 
 function renderHome(){view="home";const d=filled(),pct=Math.round(d/REQ.length*100);
  app.innerHTML=`<header class="top">${topbar()}<div class="wrap hero"><h1>Dag ${esc(U.voornaam)}, kies een onderwerp.</h1><p>Elk onderwerp is een map met teksten, filmpjes en vragen. Open de map die klaarstaat.</p></div></header>
- <main class="wrap"><div class="tiles">${TOPICS.map(t=>t.open?`<button class="tile open" data-act="open">${icon(t.icon)}<h2>${esc(t.titel)}</h2><p>${esc(t.tekst)}</p>
+ <main class="wrap"><div class="tiles">${TOPICS.map(t=>t.id==="office"?officeTile(t):t.open?`<button class="tile open" data-act="open">${icon(t.icon)}<h2>${esc(t.titel)}</h2><p>${esc(t.tekst)}</p>
    <div class="st"><div class="meter" aria-label="voortgang"><i style="width:${pct}%"></i></div><span class="tag go">${D.submitted?"Ingeleverd":d?pct+"% ingevuld":"Start"}</span></div></button>`
   :`<div class="tile locked" aria-disabled="true">${icon(t.icon)}<h2>${esc(t.titel)}</h2><p>${esc(t.tekst)}</p><div class="st"><span class="tag">${lockSvg} Binnenkort</span></div></div>`).join('')}</div></main>`;
  window.scrollTo(0,0)}
@@ -638,6 +653,7 @@ const hush=()=>{try{speechSynthesis.cancel()}catch(x){}};
 /* ====== EVENTS ====== */
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const act=b.dataset.act,id=b.dataset.id,i=+b.dataset.i;
  if(act==="seen"||b.tagName==="SELECT"||b.tagName==="TEXTAREA")return;
+ if(act.startsWith("of-")){hush();officeAct(b,act);return}
  switch(act){
  case"home":hush();renderHome();return;
  case"logout":try{localStorage.removeItem(STORE+":user")}catch(x){}hush();U=D=null;renderLogin();return;
@@ -671,6 +687,186 @@ app.addEventListener('change',e=>{const b=e.target,act=b.dataset.act;if(D?.submi
 app.addEventListener('input',e=>{const b=e.target,act=b.dataset.act;if(act!=="open"&&act!=="scaletxt")return;const q=qById(b.dataset.id);
  if(act==="open")D.a[q.id]=b.value;else ans(q).txt=b.value;
  const c=document.getElementById('c-'+q.id);if(c)c.textContent=b.value.trim().length+" / minstens "+q.min+" tekens";save();refreshStatus(q.id)});
+
+/* ====== MICROSOFT OFFICE: REMEDIËRING MET CODE ======
+   Het pakket office/remediering.json komt uit Nazicht Studio (digitaal_lab_koppeling.py).
+   Het bevat geen namen: elke code staat er enkel als SHA-256-hash (met zout) in. */
+const OFFICE_PAD="office/";
+const OFFICE_GEHEIM="digitaal-lab-office"; // gelijk aan _GEHEIM in digitaal_lab_koppeling.py
+const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const WP="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
+let OF={pakken:null,fout:"",pak:null,code:"",hash:"",lijst:[],st:null,oef:null,bezig:false,melding:""};
+const normCode=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function sha256buf(buf){const b=await crypto.subtle.digest("SHA-256",buf);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function laadPakken(){if(OF.pakken)return OF.pakken;
+ try{const r=await fetch(OFFICE_PAD+"remediering.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();OF.pakken=Array.isArray(j.pakketten)?j.pakketten:[];OF.fout=""}
+ catch(e){OF.pakken=[];OF.fout="De oefeningen konden niet geladen worden. Vraag je leerkracht om hulp."}
+ return OF.pakken}
+const ofKey=()=>"lo2-office:"+OF.pak.id+":"+OF.hash.slice(0,16);
+function ofLoad(){try{const s=localStorage.getItem(ofKey());if(s)return JSON.parse(s)}catch(e){}return{pogingen:{},ingeleverd:null}}
+function ofSave(){try{localStorage.setItem(ofKey(),JSON.stringify(OF.st))}catch(e){}}
+async function zoekCode(code){const n=normCode(code);if(n.length<6)return false;
+ for(const p of await laadPakken()){const h=await sha256(p.zout+":"+n);const m=(p.codes||[]).find(c=>c.h===h);
+  if(m){OF.pak=p;OF.code=n;OF.hash=h;OF.lijst=m.oefeningen.filter(id=>p.oefeningen[id]);OF.st=ofLoad();D.officeCode=n;save();return true}}
+ return false}
+const maxPog=()=>OF.pak.max_pogingen||3;
+const pogingen=id=>OF.st.pogingen[id]||[];
+const beste=id=>pogingen(id).reduce((b,p)=>!b||p.score>b.score?p:b,null);
+const geslaagd=id=>pogingen(id).some(p=>p.ok);
+const klaar=id=>geslaagd(id)||pogingen(id).length>=maxPog();
+
+/* ---- docx lezen zonder externe bibliotheek ---- */
+async function unzip(buf){const dv=new DataView(buf);let e=buf.byteLength-22;
+ while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("zip");
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const F={};
+ for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;
+  const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+  F[new TextDecoder().decode(new Uint8Array(buf,p+46,nl))]={meth,cs,off};p+=46+nl+el+cl}
+ return{namen:Object.keys(F),async tekst(naam){const f=F[naam];if(!f)return null;
+  const ln=dv.getUint16(f.off+26,true),le=dv.getUint16(f.off+28,true);let d=new Uint8Array(buf,f.off+30+ln+le,f.cs);
+  if(f.meth===8)d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+  else if(f.meth!==0)throw new Error("zip");return new TextDecoder().decode(d)}}}
+const xml=s=>new DOMParser().parseFromString(s||"<x/>","application/xml");
+const allW=(el,tag)=>[...el.getElementsByTagNameNS(W,tag)];
+const wv=(el,attr="val")=>el?.getAttributeNS(W,attr)??el?.getAttribute("w:"+attr);
+const norm=s=>String(s||"").toLowerCase().replace(/\s+/g," ").trim();
+async function leesDocx(buf){const z=await unzip(buf);const doc=xml(await z.tekst("word/document.xml"));
+ if(!allW(doc,"body").length)throw new Error("geen word");
+ const sty=xml(await z.tekst("word/styles.xml"));const S={};
+ allW(sty,"style").forEach(s=>{S[wv(s,"styleId")]={naam:norm(wv(allW(s,"name")[0])),basis:wv(allW(s,"basedOn")[0]),num:!!allW(s,"numPr").length}});
+ const niveau=id=>{for(let i=0;i<6&&id&&S[id];i++){const m=S[id].naam.match(/^heading (\d)$/);if(m)return+m[1];id=S[id].basis}return 0};
+ const stijlNum=id=>{for(let i=0;i<6&&id&&S[id];i++){if(S[id].num)return true;id=S[id].basis}return false};
+ const P=allW(doc,"p").map(p=>{const st=wv(allW(p,"pStyle")[0]);const np=allW(p,"numPr")[0];const nid=np?wv(allW(np,"numId")[0]):null;
+  return{el:p,tekst:allW(p,"t").map(t=>t.textContent).join(""),niveau:niveau(st),lijst:(np?nid!=="0":stijlNum(st)),
+   toc:allW(p,"instrText").some(t=>/\bTOC\b/.test(t.textContent))||allW(p,"fldSimple").some(f=>/\bTOC\b/.test(wv(f,"instr")||""))}});
+ allW(doc,"sdt").forEach(sd=>{if(allW(sd,"docPartGallery").some(g=>/table of contents/i.test(wv(g)||""))){const p1=allW(sd,"p")[0];const f=P.find(x=>x.el===p1);if(f)f.toc=true}});
+ const extra=async re=>{const out=[];for(const n of z.namen.filter(n=>re.test(n)))out.push(xml(await z.tekst(n)));return out};
+ return{doc,P,kop:await extra(/^word\/header\d*\.xml$/),voet:await extra(/^word\/footer\d*\.xml$/),
+  tekst:P.map(p=>p.tekst).join(""),body:allW(doc,"body")[0]}}
+const heeftVeld=(x,re)=>allW(x,"instrText").some(t=>re.test(t.textContent))||allW(x,"fldSimple").some(f=>re.test(wv(f,"instr")||""))||allW(x,"docPartGallery").some(g=>/page numbers/i.test(wv(g)||""));
+function zoekP(m,t){const n=norm(t);return m.P.filter(p=>norm(p.tekst)===n||norm(p.tekst).startsWith(n))}
+
+/* ---- controles: elk geeft {f: 0..1, detail} ---- */
+const CHECK={
+ koppen:(m,c)=>{const mis=c.teksten.filter(t=>!zoekP(m,t).some(p=>p.niveau===c.niveau));return{f:1-mis.length/c.teksten.length,detail:mis.length?"Nog niet goed: "+mis.join(", "):""}},
+ inhoudsopgave:m=>({f:m.P.some(p=>p.toc)?1:0}),
+ inhoudsopgave_voor_tekst:(m,c)=>{const i=m.P.findIndex(p=>p.toc),k=m.P.findIndex(p=>p.niveau===1&&norm(p.tekst)===norm(c.eerste_kop));return{f:i>=0&&(k<0||i<k)?1:0}},
+ pagina_einden:(m,c)=>{const br=allW(m.body,"br").filter(b=>wv(b,"type")==="page").length;
+  const pb=allW(m.body,"pageBreakBefore").filter(x=>!["0","false"].includes(wv(x))).length;
+  const sec=m.P.filter(p=>allW(p.el,"sectPr").length).length;const n=br+pb+sec;
+  return{f:n>=c.min?1:0,detail:`Gevonden: ${n} pagina-einde${n===1?"":"n"}.`}},
+ paginanummer:(m,c)=>({f:(c.plaats==="koptekst"?m.kop:c.plaats==="voettekst"?m.voet:[...m.kop,...m.voet]).some(x=>heeftVeld(x,/\bPAGE\b/))?1:0}),
+ koptekst_tekst:(m,c)=>({f:m.kop.some(x=>allW(x,"t").map(t=>t.textContent).join("").replace(/\s/g,"").length>=(c.min_tekens||1))?1:0}),
+ opsomming_teksten:(m,c)=>{const mis=c.teksten.filter(t=>!zoekP(m,t).some(p=>p.lijst));return{f:1-mis.length/c.teksten.length,detail:mis.length?`${c.teksten.length-mis.length} van de ${c.teksten.length} staan in de opsomming.`:""}},
+ opsomming_max:(m,c)=>{const n=m.P.filter(p=>p.lijst&&p.tekst.trim()).length;return{f:n<=c.max?1:0}},
+ afbeeldingen:(m,c)=>{const n=allW(m.body,"drawing").length+m.body.getElementsByTagName("v:imagedata").length;return{f:n>=(c.min||1)?1:0}},
+ tekstterugloop:m=>({f:["wrapSquare","wrapTight","wrapThrough"].some(t=>m.body.getElementsByTagNameNS(WP,t).length)?1:0}),
+ marges:(m,c)=>{const s=allW(m.body,"sectPr").pop(),g=s&&allW(s,"pgMar")[0];if(!g)return{f:0};
+  const zij=["top","bottom",wv(g,"left")!=null?"left":"start",wv(g,"right")!=null?"right":"end"];
+  const cm=zij.map(z=>Math.abs(+wv(g,z))/566.93);const ok=cm.filter(v=>Math.abs(v-c.cm)<=0.1).length;
+  return{f:ok/4,detail:"Nu: "+cm.map(v=>v.toFixed(2).replace(".",",")+" cm").join(" · ")}},
+ tekst_behouden:(m,c)=>({f:m.tekst.length>=c.min_tekens?1:0,detail:`${m.tekst.length} van minstens ${c.min_tekens} tekens.`}),
+ tekst_aanwezig:(m,c)=>({f:norm(m.tekst).includes(norm(c.tekst))?1:0}),
+ bestandsnaam:(m,c,f)=>({f:new RegExp(c.patroon,"i").test(f.name)?1:0})
+};
+async function controleer(oef,file){const buf=await file.arrayBuffer();const m=await leesDocx(buf);
+ const res=oef.controles.map(c=>{const fn=CHECK[c.type];if(!fn)return{id:c.id,label:c.label,f:null};
+  let r;try{r=fn(m,c,file)}catch(e){r={f:0}}return{id:c.id,label:c.label,hint:c.hint,f:r.f,detail:r.detail||"",punten:c.punten,verplicht:!!c.verplicht}});
+ const tel=res.filter(r=>r.f!==null),max=tel.reduce((s,r)=>s+r.punten,0),score=tel.reduce((s,r)=>s+Math.round(r.f*r.punten*2)/2,0);
+ const verplichtOk=tel.every(r=>!r.verplicht||r.f>=.999);
+ return{res,score,max,ok:max>0&&verplichtOk&&score/max>=(oef.slaaggrens??0.8),sha:await sha256buf(buf)}}
+
+/* ---- schermen ---- */
+function officeTile(t){let st="Met code";
+ try{if(D.officeCode)st="Verder werken"}catch(e){}
+ return`<button class="tile open" data-act="of-open">${icon("office")}<h2>${esc(t.titel)}</h2><p>${esc(t.tekst)}</p><div class="st"><span class="tag go">${st}</span></div></button>`}
+function ofTop(sub){return`<header class="top">${topbar()}<div class="wrap mhead"><h1>Microsoft Office</h1>${sub?`<p style="margin:8px 0 0;opacity:.92">${sub}</p>`:""}</div></header>`}
+async function renderOffice(){view="office";
+ if(!OF.pak&&D.officeCode){app.innerHTML=ofTop("Even laden…");await zoekCode(D.officeCode)}
+ if(!OF.pak)return renderOfficeCode();
+ const n=OF.lijst.length,k=OF.lijst.filter(klaar).length;
+ app.innerHTML=`${ofTop(esc(OF.pak.titel))}<main class="wrap"><div class="col">
+ <section class="info"><p><strong>Dit zijn jouw oefeningen.</strong> Ze gaan over de onderdelen van je toets die nog niet goed gingen. Bij elke oefening download je een startbestand, werk je het af in ${esc(OF.lijst.map(id=>OF.pak.oefeningen[id].programma||"Word").filter((x,i,a)=>a.indexOf(x)===i).join(" en "))} en laad je het hier weer op. Je krijgt maximaal <strong>${maxPog()} pogingen</strong> per oefening.</p>
+ <p class="note" style="margin:8px 0 0">Code: <strong>${esc(OF.code.slice(0,4)+"-"+OF.code.slice(4))}</strong> · ${k} van ${n} afgewerkt · <button class="say" data-act="of-andere">Andere code</button></p></section>
+ ${OF.lijst.map((id,i)=>{const o=OF.pak.oefeningen[id],p=pogingen(id),b=beste(id);
+  const tg=geslaagd(id)?`<span class="tag in">✓ Geslaagd</span>`:p.length>=maxPog()?`<span class="tag">Pogingen op</span>`:p.length?`<span class="tag go">Nog ${maxPog()-p.length} ${maxPog()-p.length===1?"poging":"pogingen"}</span>`:`<span class="tag">Nog te doen</span>`;
+  return`<button class="q ofcard ${klaar(id)?"filled":""}" data-act="of-oef" data-id="${esc(id)}"><div class="qh"><span class="n">Oefening ${i+1}</span><span class="tag">${esc(o.programma||"Word")}</span><span class="st">${tg}</span></div><p class="qt">${esc(o.titel)}</p>${b?`<p class="hint" style="margin:0">Beste poging: ${nf(b.score)} / ${nf(b.max)}</p>`:""}</button>`}).join('')}
+ <section class="info"><h3 style="font-size:20px;margin-bottom:8px">Inleveren</h3>
+ ${OF.st.ingeleverd?`<p>Je hebt ingeleverd op ${esc(OF.st.ingeleverd)}. Download je resultatenbestand en lever het in via Teams.</p><div class="qf"><button class="btn" data-act="of-dl">Download resultaat</button><button class="btn ghost" data-act="of-copy">Kopieer resultaat</button><span class="note" id="ofmsg"></span></div>`
+ :`<p>${k<n?`Werk eerst alle oefeningen af. Een oefening is af als je geslaagd bent of als je pogingen op zijn.`:`Alles is afgewerkt. Na het inleveren kun je niets meer opladen.`}</p><div class="qf"><button class="btn" data-act="of-inlever" ${k<n?"disabled":""}>Inleveren</button></div>`}</section>
+ </div></main>`;window.scrollTo(0,0)}
+function renderOfficeCode(){view="office";
+ app.innerHTML=`${ofTop("Remediëring: oefen de onderdelen van je toets die nog niet goed gingen.")}<main class="wrap"><div class="col">
+ <form class="info ofcode" id="ofform"><h2 style="font-size:24px;margin-bottom:8px">Typ je persoonlijke code</h2>
+ <p>Je leerkracht gaf je een code van 8 tekens, bijvoorbeeld <strong>K7MQ-4X9R</strong>. Met die code zie je jouw eigen oefeningen.</p>
+ <label class="f" style="display:grid;gap:6px;font-weight:600;font-size:15px;max-width:320px">Code<input id="ofcode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX"></label>
+ <p class="err" id="oferr">${esc(OF.fout||OF.melding)}</p><button class="btn" type="submit">Open mijn oefeningen</button></form>
+ <p class="note">Geen code gekregen? Dan heb je geen remediëring nodig, of vraag het even aan je leerkracht.</p></div></main>`;
+ const inp=document.getElementById("ofcode");inp.focus();
+ document.getElementById("ofform").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;
+  document.getElementById("oferr").textContent="Even zoeken…";
+  const ok=await zoekCode(inp.value);b.disabled=false;
+  if(ok){OF.melding="";renderOffice()}else document.getElementById("oferr").textContent=OF.fout||"Deze code ken ik niet. Kijk na of je ze juist overtypte."})}
+function renderOfficeEx(id){view="office";OF.oef=id;const o=OF.pak.oefeningen[id],p=pogingen(id),laatst=p[p.length-1],dicht=klaar(id)||!!OF.st.ingeleverd;
+ const r=OF.laatsteRes&&OF.laatsteRes.id===id?OF.laatsteRes:null;
+ app.innerHTML=`${ofTop(esc(OF.pak.titel))}<main class="wrap"><div class="col">
+ <div><button class="btn ghost" data-act="of-lijst">← Terug naar mijn oefeningen</button></div>
+ <h2 class="part-title">${esc(o.titel)}</h2>
+ <section class="info"><div class="ihead"><h3>Uitleg</h3><button class="say" data-act="say">Lees voor</button></div><div id="itxt"><p>${esc(o.uitleg)}</p>
+ <h3 style="font-size:18px;margin:14px 0 6px">Stappenplan</h3><ol class="ofsteps">${o.stappen.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div></section>
+ ${o.startbestand?`<section class="q"><div class="qh"><span class="n">Stap 1</span></div><p class="qt">Download het startbestand</p>
+  <div class="qf"><a class="btn" href="${esc(OFFICE_PAD+o.startbestand)}" download>Download ${esc(o.startbestand.split("/").pop())}</a><span class="note">Open het in ${esc(o.programma||"Word")} en volg het stappenplan.</span></div></section>`:""}
+ <section class="q"><div class="qh"><span class="n">Stap 2</span><span class="st"><span class="tag">Poging ${Math.min(p.length+(dicht?0:1),maxPog())} van ${maxPog()}</span></span></div>
+ <p class="qt">Laad je afgewerkte bestand op</p>
+ ${dicht?`<p class="hint" style="margin:0">${geslaagd(id)?"Je bent geslaagd voor deze oefening. Goed gedaan!":OF.st.ingeleverd?"Je hebt al ingeleverd.":"Je pogingen zijn op. Je beste poging telt."}</p>`
+  :`<label class="ofdrop" id="ofdrop"><input type="file" id="ofup" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+   <strong>${OF.bezig?"Bezig met controleren…":"Klik hier of sleep je .docx-bestand hierheen"}</strong><span class="note">Sla eerst op in Word. Elke upload telt als een poging.</span></label>`}
+ <p class="err" id="oferr2" style="margin:0">${esc(OF.melding)}</p></section>
+ ${laatst?resultaatBlok(o,r||{res:null,...laatst},p.length):""}
+ </div></main>`;window.scrollTo(0,0)}
+function resultaatBlok(o,r,nr){const pct=r.max?Math.round(r.score/r.max*100):0;
+ const lijst=r.res?`<ul class="ofres">${r.res.filter(x=>x.f!==null).map(x=>{const ok=x.f>=.999;return`<li class="${ok?"y":"n"}"><span class="ic">${ok?"✓":"✗"}</span><span><strong>${esc(x.label)}</strong>${ok?"":`<br>${esc(x.hint||"")}${x.detail?`<br><span class="note">${esc(x.detail)}</span>`:""}`}</span></li>`}).join('')}</ul>`
+  :r.fouten&&r.fouten.length?`<p class="note" style="margin:0">Nog niet goed bij je laatste poging: ${esc(r.fouten.map(id=>(o.controles.find(c=>c.id===id)||{}).label||id).join(" · "))}</p>`:"";
+ return`<section class="q ${r.ok?"filled":""}"><div class="qh"><span class="n">Resultaat poging ${nr}</span></div>
+ <div class="ofscore"><b>${pct}%</b><div><strong>${r.ok?"Geslaagd!":"Nog niet geslaagd"}</strong><br><span class="note">${nf(r.score)} van ${nf(r.max)} punten · nodig: ${Math.round((o.slaaggrens??.8)*100)}%</span></div></div>${lijst}</section>`}
+async function ofUpload(file){const id=OF.oef,o=OF.pak.oefeningen[id];OF.melding="";
+ if(!file)return;if(klaar(id)||OF.st.ingeleverd)return;
+ if(!/\.docx$/i.test(file.name)){OF.melding=/\.doc$/i.test(file.name)?"Dit is een oud .doc-bestand. Kies in Word Bestand > Opslaan als > Word-document (.docx).":"Kies een Word-bestand (.docx). Dit telt niet als poging.";return renderOfficeEx(id)}
+ if(file.size>15e6){OF.melding="Dit bestand is te groot (max. 15 MB). Gebruik kleinere afbeeldingen.";return renderOfficeEx(id)}
+ OF.bezig=true;renderOfficeEx(id);let r;
+ try{r=await controleer(o,file)}catch(e){OF.bezig=false;OF.melding="Dit bestand kon ik niet openen. Sla het opnieuw op in Word als .docx en probeer nog eens. Dit telt niet als poging.";return renderOfficeEx(id)}
+ OF.bezig=false;(OF.st.pogingen[id]??=[]).push({t:new Date().toLocaleString("nl-BE"),score:r.score,max:r.max,ok:r.ok,bestand:file.name,sha:r.sha.slice(0,16),fouten:r.res.filter(x=>x.f!==null&&x.f<.999).map(x=>x.id)});
+ ofSave();OF.laatsteRes={id,...r};renderOfficeEx(id)}
+
+/* ---- resultatenbestand ---- */
+function ofReport(){const oef={};let sc=0,mx=0;
+ OF.lijst.forEach(id=>{const o=OF.pak.oefeningen[id],b=beste(id),m=b?b.max:o.controles.reduce((s,c)=>s+(c.punten||0),0);sc+=b?b.score:0;mx+=m;
+  oef[id]={titel:o.titel,vaardigheid:o.vaardigheid||"",geslaagd:geslaagd(id),beste:b?b.score:0,max:m,pogingen:pogingen(id)}});
+ const data=JSON.stringify({v:1,type:"office-remediering",pakket:OF.pak.id,titel:OF.pak.titel,code:OF.code,u:U,ingeleverd:OF.st.ingeleverd,oefeningen:oef,score:sc,max:mx});
+ const L=["DIGITAAL LAB - REMEDIËRING MICROSOFT OFFICE","Pakket: "+OF.pak.titel,"Code: "+OF.code.slice(0,4)+"-"+OF.code.slice(4),
+  "Aangemeld als: "+U.voornaam+" "+U.naam+" ("+U.klas+")","Ingeleverd: "+OF.st.ingeleverd,"Totaal (beste pogingen): "+nf(sc)+" / "+nf(mx),""];
+ OF.lijst.forEach((id,i)=>{const x=oef[id];L.push(`Oefening ${i+1}: ${x.titel}`,`  ${x.geslaagd?"Geslaagd":"Niet geslaagd"} · beste: ${nf(x.beste)} / ${nf(x.max)} · pogingen: ${x.pogingen.length}`);
+  x.pogingen.forEach((p,j)=>L.push(`  - poging ${j+1} (${p.t}): ${nf(p.score)} / ${nf(p.max)}${p.ok?" geslaagd":""} · ${p.bestand}`));L.push("")});
+ L.push("--- Gegevens voor Nazicht Studio (niet aanpassen) ---","DATA:"+btoa(unescape(encodeURIComponent(data))),"CODE:"+hash(data+"|"+OFFICE_GEHEIM));
+ return L.join("\n")}
+const ofFname=()=>("Remediering_"+OF.pak.id+"_"+OF.code).replace(/[^\p{L}\p{N}_-]+/gu,"")+".txt";
+function ofModal(){const m=document.createElement('div');m.className="modal";m.innerHTML=`<div role="dialog" aria-modal="true"><h3 style="font-size:22px">Ben je zeker?</h3><p style="margin:0">Na het inleveren kun je geen bestanden meer opladen.</p><div class="qf"><button class="btn" data-m="yes">Ja, lever in</button><button class="btn ghost" data-m="no">Nee, nog niet</button></div></div>`;
+ document.body.appendChild(m);m.querySelector('[data-m=no]').focus();
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==m)return;if(b&&b.dataset.m==="yes"){OF.st.ingeleverd=new Date().toLocaleString('nl-BE');ofSave();m.remove();renderOffice()}else m.remove()})}
+function officeAct(b,act){switch(act){
+ case"of-open":renderOffice();return;
+ case"of-lijst":OF.melding="";OF.laatsteRes=null;renderOffice();return;
+ case"of-oef":OF.melding="";OF.laatsteRes=null;renderOfficeEx(b.dataset.id);return;
+ case"of-andere":OF.pak=null;OF.code="";delete D.officeCode;save();renderOfficeCode();return;
+ case"of-inlever":ofModal();return;
+ case"of-dl":{const t="﻿"+ofReport();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:"text/plain;charset=utf-8"}));a.download=ofFname();document.body.appendChild(a);a.click();a.remove();
+  document.getElementById('ofmsg').textContent="Bestand: "+ofFname()+". Niets gedownload? Gebruik Kopieer resultaat."}catch(x){document.getElementById('ofmsg').textContent="Downloaden lukt hier niet. Gebruik Kopieer resultaat."}return}
+ case"of-copy":{const t=ofReport();navigator.clipboard.writeText(t).then(()=>{document.getElementById('ofmsg').textContent="Gekopieerd! Plak het in Teams."},()=>{document.getElementById('ofmsg').innerHTML=`Kopiëren lukt niet automatisch. Selecteer de tekst hieronder:<pre class="rep">${esc(t)}</pre>`});return}}}
+app.addEventListener('change',e=>{if(e.target.id==="ofup"){ofUpload(e.target.files[0]);e.target.value=""}});
+app.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#ofdrop');if(d){e.preventDefault();d.classList.add('over')}});
+app.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#ofdrop');if(d)d.classList.remove('over')});
+app.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#ofdrop');if(d){e.preventDefault();ofUpload(e.dataTransfer.files[0])}});
 
 /* ====== SLEEPSPEL ====== */
 let drag=null;
